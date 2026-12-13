@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Invoice &amp; Creative Production Terms — heycody.fx</title>
+<meta name="description" content="Sequential invoice generator, deliverables scope, and licensing terms for heycody.fx creative productions."/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23070708' fill-rule='evenodd' clip-rule='evenodd' d='M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z'/%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body class="inv-page">
+
+<!-- Non-printing Studio Toolbar (Gallery Obsidian) -->
+<div class="inv-toolbar">
+  <div class="inv-tb-group">
+    <a class="inv-tb-btn" href="index.html" style="text-decoration:none;">Home</a>
+    <a class="inv-tb-btn" href="offers.html" style="text-decoration:none;">Services</a>
+    <a class="inv-tb-btn" href="work.html" style="text-decoration:none;">Work</a>
+    <span class="inv-tb-label">Service</span>
+    <select aria-label="Load Service Preset" class="inv-select" id="invPreset">
+      <option value="character-world-concept">01 / Character &amp; World Concept ($200)</option>
+      <option value="brand-ad-teaser-spot">02 / Brand Ad or Teaser Spot (15–30s) ($400)</option>
+      <option selected value="brand-film-aaa-trailer">03 / Brand Film or AAA Trailer (45–60s) ($800)</option>
+      <option value="custom-world-scope">04 / Custom World &amp; Scope (Custom Quote)</option>
+    </select>
+
+    <div class="inv-counter-pill" title="Invoice Number Counter">
+      <button aria-label="Previous invoice number" class="inv-cnt-btn" id="invPrevNumBtn" type="button">−</button>
+      <span class="inv-cnt-val" id="invCounterReadout">INV-2026-001</span>
+      <button aria-label="Next invoice number" class="inv-cnt-btn" id="invNextNumBtn" type="button">+ Next #</button>
+    </div>
+
+    <button class="inv-tb-btn" id="invCustomBtn" type="button">Custom Quote Mode</button>
+    <button class="inv-tb-btn" id="invSplitBtn" type="button">Split: 50% Deposit</button>
+    <button class="inv-tb-btn" id="invAddRowBtn" type="button">+ Line Item</button>
+  </div>
+
+  <div class="inv-tb-group">
+    <button class="inv-tb-btn" id="invEmailBtn" type="button">Email Client</button>
+    <button class="inv-tb-btn" id="invPayBtn" type="button">Open Payment Page</button>
+    <button class="inv-tb-btn inv-tb-primary" onclick="window.print()" type="button">Export 3-Page PDF</button>
+  </div>
+</div>
+
+<!-- Non-printing Custom World & Scope Entry Bar (Tier 04 Manual Mode) -->
+<section aria-label="Custom World and Scope Quote Builder" class="inv-custom-drawer" id="invCustomDrawer">
+  <div class="inv-custom-head">
+    <div>
+      <span class="inv-tb-label">04 / Custom World &amp; Scope</span>
+      <h2 class="inv-custom-title">Issue Custom Quote Invoice</h2>
+    </div>
+    <button aria-label="Hide Custom Quote Panel" class="inv-tb-btn" id="invCustomCloseBtn" type="button">Hide</button>
+  </div>
+  <form class="inv-custom-grid" id="invCustomForm">
+    <label class="inv-custom-field">
+      <span>Project Title</span>
+      <input id="invCustomTitle" placeholder="e.g. Extended Brand Film & Lore Bible" required type="text" value="Custom World &amp; Scope"/>
+    </label>
+    <label class="inv-custom-field">
+      <span>Timeline &amp; Revisions</span>
+      <input id="invCustomTimeline" placeholder="e.g. 14–21 days · 2 revision rounds" required type="text" value="14–21 days · 2 revision rounds"/>
+    </label>
+    <label class="inv-custom-field">
+      <span>Total Amount ($100 increments, USD)</span>
+      <input id="invCustomTotal" min="100" placeholder="1200" required step="100" type="number" value="1200"/>
+    </label>
+    <label class="inv-custom-field inv-custom-wide">
+      <span>Scope &amp; Deliverables Breakdown</span>
+      <input id="invCustomDesc" placeholder="e.g. Full Character & Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights" required type="text" value="Full Character &amp; Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights"/>
+    </label>
+    <div class="inv-custom-actions">
+      <button class="inv-tb-btn inv-tb-primary" type="submit">Apply Custom Quote to Invoice</button>
+    </div>
+  </form>
+</section>
+
+<!-- =================================================================
+     PAGE 01: INVOICE & PAYMENT SUMMARY
+     ================================================================= -->
+<section class="inv-sheet inv-sheet-p1" id="invoiceSheet">
+  <header class="inv-p1-hero">
+    <div class="inv-p1-toprow">
+      <div class="inv-brand">
+        <svg aria-label="heycody.fx logo" class="inv-mark" fill="none" height="34" style="width:34px;height:34px;min-width:34px;flex-shrink:0;" viewBox="0 0 100 100" width="34" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/>
+        </svg>
+        <div>
+          <div class="inv-brand-name" contenteditable="true">heycody.fx</div>
+          <div class="inv-brand-tag" contenteditable="true">@heycody.fx · Visual worlds, trailers &amp; AI cinema</div>
+        </div>
+      </div>
+
+      <div class="inv-p1-word">INVOICE</div>
+    </div>
+
+    <div class="inv-p1-herometa">
+      <div>
+        <span class="inv-hm-k">Invoice No.</span>
+        <span class="inv-hm-v" contenteditable="true" id="invNumber">INV-2026-001</span>
+      </div>
+      <div>
+        <span class="inv-hm-k">Issue Date</span>
+        <span class="inv-hm-v" contenteditable="true" id="invDate">Dec 13, 2026</span>
+      </div>
+      <div class="inv-hm-right">
+        <span class="inv-hm-k">Due Date</span>
+        <span class="inv-hm-v" contenteditable="true" id="invDueDate">Upon Receipt</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="inv-p1-body">
+    <div class="inv-p1-subhead">
+      <div>
+        <div class="inv-sub-kicker">heycody.site · @heycody.fx</div>
+        <div class="inv-sub-title">CREATIVE PRODUCTION (01)</div>
+        <div class="inv-sub-scope">Track: <span contenteditable="true" id="invScope">03 / Brand Film or AAA Trailer (45–60s)</span> · Timeline: <span contenteditable="true" id="invTurnaround">10–14 days · 2 revision rounds</span></div>
+        <div class="inv-sub-scope" id="invTargetLaunchWrap" style="display:none;">Target Release: <span contenteditable="true" id="invTargetLaunch"></span></div>
+        <div class="inv-sub-scope" id="invGoalWrap" style="display:none;">Creative Brief: <span contenteditable="true" id="invClientGoal"></span></div>
+        <button class="inv-status" id="invStatusPill" title="Click to cycle status" type="button">
+          <span class="inv-status-dot"></span>
+          <span id="invStatusText">50% DEPOSIT DUE</span>
+        </button>
+      </div>
+
+      <div class="inv-billed-grid">
+        <div class="inv-bg-label">Billed to:</div>
+        <div class="inv-bg-val inv-bg-strong" contenteditable="true" id="invClientBrand">[Studio / Brand / Game]</div>
+
+        <div class="inv-bg-label">Attn:</div>
+        <div class="inv-bg-val" contenteditable="true" id="invClientName">[Client / Creator Name]</div>
+
+        <div class="inv-bg-label">Location:</div>
+        <div class="inv-bg-val" contenteditable="true">[Client City / Country]</div>
+
+        <div class="inv-bg-label">Email:</div>
+        <div class="inv-bg-val" contenteditable="true" id="invClientEmail">client@company.com</div>
+      </div>
+    </div>
+
+    <div class="inv-items-wrap">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th class="inv-col-main">Deliverables &amp; Scope</th>
+            <th class="inv-num inv-col-qty">QTY</th>
+            <th class="inv-num inv-col-rate">Unit Rate</th>
+            <th class="inv-num inv-col-tot">Total</th>
+          </tr>
+        </thead>
+        <tbody id="invItemsBody">
+          <tr>
+            <td class="inv-col-main">
+              <div class="inv-item-title" contenteditable="true">01 / Brand Film or AAA Trailer (45–60s)</div>
+              <div class="inv-item-desc" contenteditable="true">Storyboard &amp; Style Frame Deck, 1× 4K 16:9 Master Film, 2× 9:16 Vertical Cutdowns, Bespoke Sound Design &amp; Grade + commercial license · 10–14 days · 2 revision rounds</div>
+            </td>
+            <td class="inv-num inv-col-qty"><span class="inv-num-val js-qty" contenteditable="true">1</span></td>
+            <td class="inv-num inv-col-rate"><span class="inv-num-val js-rate" contenteditable="true">800</span></td>
+            <td class="inv-num inv-col-tot">
+              <span class="inv-num-val js-row-total">$800.00</span>
+              <button class="inv-row-del" title="Remove row" type="button">×</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="inv-totals-wrap">
+        <div class="inv-totals-box">
+          <div class="inv-tot-row">
+            <span>Subtotal</span>
+            <span id="invSubtotal">$800.00</span>
+          </div>
+          <div class="inv-tot-row">
+            <span>Total Project Value</span>
+            <span id="invGrandTotal">$800.00</span>
+          </div>
+          <div class="inv-tot-row inv-tot-due">
+            <span id="invDueLabel">Amount Due Now (50% Deposit)</span>
+            <span id="invDueNow">$400.00</span>
+          </div>
+          <div class="inv-tot-row inv-tot-bal" id="invBalanceRow">
+            <span>Remaining Balance (Prior to Master Delivery)</span>
+            <span id="invBalance">$400.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="inv-p1-footer">
+      <div class="inv-sec-bar">
+        <span>PAYMENT SUMMARY &amp; RAILS</span>
+        <span aria-hidden="true" class="inv-corner-tri"></span>
+      </div>
+
+      <div class="inv-pay-grid">
+        <div class="inv-pay-note">
+          <p contenteditable="true">Settle your 50% upfront deposit (50% final balance due before uncompressed master delivery) via Card / Apple Pay (Selar $50 units), US Bank Transfer (Lead Bank ACH), or USDC at heycody.site/pay.html. Include your invoice ID on all payments.</p>
+          <p style="margin-top:8px;"><strong>Pay Online:</strong> <a href="https://heycody.site/pay.html" id="invPdfPayLink" style="color:#111111;text-decoration:underline;font-family:var(--mono);font-size:0.72rem;">heycody.site/pay.html</a></p>
+        </div>
+
+        <div class="inv-bank-grid">
+          <div class="inv-bk-k">Account Name:</div>
+          <div class="inv-bk-v" contenteditable="true">Godswill Awaghor</div>
+
+          <div class="inv-bk-k">US Bank (ACH):</div>
+          <div class="inv-bk-v" contenteditable="true">Lead Bank (Checking)</div>
+
+          <div class="inv-bk-k">Account / Routing:</div>
+          <div class="inv-bk-v inv-mono" contenteditable="true">211834751172 / 101019644</div>
+
+          <div class="inv-bk-k">Card / Apple Pay:</div>
+          <div class="inv-bk-v inv-mono" contenteditable="true">selar.com/cinematiclaunch ($50/unit)</div>
+
+          <div class="inv-bk-k">USDC (Solana):</div>
+          <div class="inv-bk-v inv-mono" contenteditable="true" style="font-size:0.65rem;">8F2CjymForGmkBRA9a1safSnvUgTEceV5bRWn3MYQ7eT</div>
+
+          <div class="inv-bk-k">Reference:</div>
+          <div class="inv-bk-v inv-mono js-sync-ref">INV-2026-001</div>
+        </div>
+      </div>
+
+      <div class="inv-bottom-strip">
+        <a href="mailto:hello@heycody.site" style="color:inherit;text-decoration:none;">hello@heycody.site · @heycody.fx</a>
+        <span>Page 01 / 03 · heycody.site</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- =================================================================
+     PAGE 02: SCOPE & DELIVERABLES BREAKDOWN
+     ================================================================= -->
+<section class="inv-sheet inv-sheet-doc">
+  <header class="inv-doc-hero">
+    <span aria-hidden="true" class="inv-doc-corner"></span>
+    <div class="inv-doc-word">SCOPE &amp;<br/>DELIVERABLES</div>
+  </header>
+
+  <div class="inv-doc-body">
+    <div class="inv-doc-subj">
+      <div>
+        <div class="inv-subj-k">PROJECT BREAKDOWN:</div>
+        <div class="inv-subj-v">Commission Scope, Timeline &amp; Billing Schedule — [<span class="js-sync-ref">INV-2026-001</span>] · heycody.fx</div>
+      </div>
+      <div class="inv-subj-year">[2026]</div>
+    </div>
+
+    <div class="inv-clauses">
+      <div class="inv-clause">
+        <div class="inv-clause-h">01 / Commissioned Track &amp; Active Scope</div>
+        <p><strong id="invP2ScopeTitle">03 / Brand Film or AAA Trailer (45–60s)</strong> — <span id="invP2Deliverables">Storyboard &amp; Style Frame Deck, 1× 4K 16:9 Master Film, 2× 9:16 Vertical Cutdowns, Bespoke Sound Design &amp; Grade + commercial license.</span></p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">02 / Production Schedule &amp; Format Specifications</div>
+        <p>Estimated Delivery Window: <strong id="invP2Timeline">10–14 days · 2 revision rounds</strong>. All video masters arrive in 4K ProRes / H.264 MP4 (16:9 cinema master plus vertical 9:16 social cutdowns where specified), and character or environment key art sheets arrive as 4K uncompressed PNGs with color &amp; lighting palette documentation.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">03 / Production Method &amp; Deliverables</div>
+        <p>Workflow &amp; File Handoff: Produced via human-directed generative AI craft, editorial assembly, and custom sound design—not traditional 3D modeling or CGI. Client receives final rendered 4K video masters (.mp4 / .mov) and 2D image assets (.png); 3D meshes, rigged models, and raw generation project files are not included.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">04 / 50% Deposit &amp; 50% Final Settlement</div>
+        <p id="invP2Billing">Total Project Value: $800.00 — 50% Deposit Due Now ($400.00 / 8× $50 Selar units) locks dedicated studio calendar dates immediately; the remaining 50% balance ($400.00) is due upon final preview sign-off prior to uncompressed master release.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">05 / Accepted Rails, Rush Turnaround &amp; Add-Ons</div>
+        <p>Invoices are billed in USD ($) in clean $50 checkout units (Selar), Lead Bank ACH / Domestic Wire, or USDC (Solana, Base, or BNB Chain) at heycody.site/pay.html. Rush turnarounds under 10 days carry a +25% priority surcharge; extra revision rounds beyond the agreed scope are billed at $100 per round.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="inv-doc-footer">
+    <div aria-hidden="true" class="inv-doc-plus">+</div>
+    <div class="inv-doc-footbar">
+      <div class="inv-foot-brand">
+        <svg aria-hidden="true" class="inv-foot-mark" fill="none" height="20" style="width:20px;height:20px;min-width:20px;flex-shrink:0;" viewBox="0 0 100 100" width="20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/>
+        </svg>
+        <div>
+          <strong>heycody.fx · @heycody.fx</strong><br/>
+          <a href="mailto:hello@heycody.site" style="color:inherit;text-decoration:none;">hello@heycody.site</a>
+        </div>
+      </div>
+      <div class="inv-doc-footright">Page 02 / 03 · heycody.site</div>
+    </div>
+  </footer>
+</section>
+
+<!-- =================================================================
+     PAGE 03: TERMS & USAGE RIGHTS
+     ================================================================= -->
+<section class="inv-sheet inv-sheet-doc">
+  <header class="inv-doc-hero">
+    <span aria-hidden="true" class="inv-doc-corner"></span>
+    <div class="inv-doc-word">TERMS &amp;<br/>USAGE RIGHTS</div>
+  </header>
+
+  <div class="inv-doc-body">
+    <div class="inv-doc-subj">
+      <div>
+        <div class="inv-subj-k">AGREEMENT:</div>
+        <div class="inv-subj-v">Creative Production Terms &amp; Commercial Licensing — [<span class="js-sync-ref">INV-2026-001</span>] · heycody.fx</div>
+      </div>
+      <div class="inv-subj-year">[2026]</div>
+    </div>
+
+    <div class="inv-clauses">
+      <div class="inv-clause">
+        <div class="inv-clause-h">01 / Concept &amp; Style-Frame Sign-Off</div>
+        <p>Every creative production begins with concept direction and style-frame approval prior to full assembly so character look, color palette, lighting, and atmosphere align 100%. Once style frames or turnarounds are approved, fundamental changes to art direction, lore premise, or story structure constitute a new scope request.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">02 / Consolidated Revision Rounds</div>
+        <p>Each service tier includes 2 structured revision rounds unless otherwise agreed in custom scope terms. Feedback must be submitted as one consolidated, timestamped list per round. Additional revision rounds are billed at $100 per round.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">03 / Client Materials &amp; Turnaround Windows</div>
+        <p>Estimated turnaround begins once both the 50% deposit and all required client materials (gameplay captures, footage, lore briefs, brand marks, or audio stems) are received. Feedback delays exceeding 7 business days shift final delivery dates proportionally.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">04 / Intellectual Property &amp; Commercial Usage Rights</div>
+        <p>Upon full settlement of 100% of the invoice value, Client receives a worldwide, perpetual commercial license to distribute, exhibit, and adapt the final delivered assets across games, films, broadcasts, trailers, and digital channels. Working project files, proprietary workflows, and unused concepts remain the property of heycody.fx unless licensed separately.</p>
+      </div>
+
+      <div class="inv-clause">
+        <div class="inv-clause-h">05 / Portfolio Rights (@heycody.fx) &amp; Cancellation</div>
+        <p>Unless a written NDA is executed prior to deposit, heycody.fx (@heycody.fx) may showcase final deliverables and process stills on heycody.site and portfolio channels once the client's project is public. If Client cancels after deposit payment, the deposit is retained as a kill fee covering reserved studio capacity and concept work completed.</p>
+      </div>
+    </div>
+
+    <div aria-label="Production Workflow and Deliverables Disclaimer" class="inv-disclaimer-box">
+      <div class="inv-disclaimer-head">PRODUCTION WORKFLOW &amp; DELIVERABLES DISCLAIMER</div>
+      <p>All films, trailers, brand spots, and concept artworks commissioned under this invoice are crafted through a human-directed generative AI, editorial assembly, and custom sound design pipeline—not traditional 3D modeling, CGI, or real-time engine rendering. No Blender, Unreal Engine, 3D meshes, rigged models, or raw working project files are produced or supplied. Final handoff consists strictly of finished, rendered 4K/1080p video masters (.mp4 / .mov) and high-resolution 2D image assets (.png) as itemized in the Scope of Work, with full commercial usage rights granted upon final balance settlement. Payment of the 50% booking deposit confirms acceptance of this production method and deliverable format.</p>
+    </div>
+  </div>
+
+  <footer class="inv-doc-footer">
+    <div aria-hidden="true" class="inv-doc-plus">+</div>
+    <div class="inv-doc-footbar">
+      <div class="inv-foot-brand">
+        <svg aria-hidden="true" class="inv-foot-mark" fill="none" height="20" style="width:20px;height:20px;min-width:20px;flex-shrink:0;" viewBox="0 0 100 100" width="20" xmlns="http://www.w3.org/2000/svg">
+          <path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/>
+        </svg>
+        <div>
+          <strong>heycody.fx — @heycody.fx</strong><br/>
+          <span>hello@heycody.site · Consistent visual worlds &amp; cinema.</span>
+        </div>
+      </div>
+      <div class="inv-doc-footright">Page 03 / 03 · heycody.site</div>
+    </div>
+  </footer>
+</section>
+
+<div aria-live="polite" class="inv-toast" id="invToast"></div>
+
+<script src="site.js"></script>
+</body>
+</html>
