@@ -1097,21 +1097,49 @@
   const bgm = $('#bgm'), soundBtn = $('#soundBtn'), soundLabel = $('#soundLabel');
   if (bgm && soundBtn) {
     bgm.volume = 0.45;
-    const setUI = (on) => {
+    const setUI = (on, label = on ? 'Sound on' : 'Sound off') => {
       soundBtn.classList.toggle('on', on);
       soundBtn.setAttribute('aria-pressed', on);
-      soundLabel.textContent = on ? 'Sound on' : 'Sound off';
+      soundBtn.setAttribute('aria-label', on ? 'Turn background music off' : 'Turn background music on');
+      soundLabel.textContent = label;
     };
     const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const read = (k) => { try { return localStorage.getItem(k); } catch (e) {} };
-    if (read('bgm') === 'on') {
-      bgm.currentTime = parseFloat(read('bgmT')) || 0;
-      bgm.play().then(() => setUI(true)).catch(() => {});
+    const hasOtherMediaPlaying = () => Array.from(document.querySelectorAll('audio, video'))
+      .some((media) => media !== bgm && !media.paused && !media.ended);
+    document.addEventListener('play', (event) => {
+      const media = event.target;
+      if (!(media instanceof HTMLMediaElement) || media === bgm) return;
+      bgm.pause();
+      setUI(false, 'Paused for media');
+    }, true);
+    const preference = read('bgm');
+    const savedTime = parseFloat(read('bgmT'));
+    if (Number.isFinite(savedTime) && savedTime > 0) bgm.currentTime = savedTime;
+    if (preference !== 'off') {
+      if (hasOtherMediaPlaying()) {
+        setUI(false, 'Paused for media');
+      } else {
+        bgm.play().then(() => {
+          setUI(true);
+          store('bgm', 'on');
+        }).catch((err) => {
+          setUI(false, 'Tap to play');
+          if (err.name !== 'NotAllowedError') {
+            console.warn('Background music could not start automatically.', err);
+          }
+        });
+      }
     }
     window.addEventListener('pagehide', () => store('bgmT', bgm.currentTime));
     soundBtn.addEventListener('click', async () => {
       try {
-        if (bgm.paused) { await bgm.play(); setUI(true); store('bgm', 'on'); }
+        if (bgm.paused) {
+          if (hasOtherMediaPlaying()) { setUI(false, 'Paused for media'); return; }
+          await bgm.play();
+          setUI(true);
+          store('bgm', 'on');
+        }
         else { bgm.pause(); setUI(false); store('bgm', 'off'); }
       } catch (err) {
         console.warn('Audio could not play. Check the file path in the <audio> src.', err);
