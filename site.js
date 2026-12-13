@@ -669,10 +669,8 @@
       const ry = isMobile ? rect.height * 0.36 : Math.min(rect.height * 0.32, 260);
       const mobileScale = isMobile ? 0.36 : 1;
 
-      if (!reducedMotion) {
-        speed += (targetSpeed - speed) * 0.06;
-        angleOffset += speed;
-      }
+      speed += (targetSpeed - speed) * 0.06;
+      angleOffset += speed;
 
       const count = nodes.length;
       for (let i = 0; i < count; i++) {
@@ -695,7 +693,7 @@
         n.el.style.transform = `translate3d(${(x - n.w / 2).toFixed(1)}px, ${(y - n.h / 2).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
       }
 
-      if (!reducedMotion && orbitVisible && !document.hidden) {
+      if (orbitVisible && !document.hidden) {
         orbitRaf = requestAnimationFrame(renderOrbit);
       }
     }
@@ -703,7 +701,7 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         orbitVisible = entry.isIntersecting;
-        if (orbitVisible && !reducedMotion && !orbitRaf) {
+        if (orbitVisible && !orbitRaf) {
           orbitRaf = requestAnimationFrame(renderOrbit);
         }
       }).observe(orbitStage);

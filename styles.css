@@ -509,26 +509,26 @@ em {
 }
 
 @keyframes hero-mobile-glow {
-  0%, 100% { --glow: 0; }
-  35%, 60% { --glow: 0.68; }
+  0%, 14%, 100% { --glow: 0; }
+  5%, 8% { --glow: 0.78; }
 }
 
-@media (max-width: 768px) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 768px) and (hover: none) and (pointer: coarse) {
   .hero-layer:not(.hero-layer-base) {
-    animation: hero-mobile-glow 12s ease-in-out infinite;
+    animation: hero-mobile-glow 24s ease-in-out var(--glow-delay, 0s) infinite !important;
   }
 
-  .hero-layer-sky { animation-delay: 0s; }
-  .hero-layer-forest { animation-delay: 0.9s; }
-  .hero-layer-temple { animation-delay: 1.8s; }
-  .hero-layer-river { animation-delay: 2.7s; }
-  .hero-layer-bridge { animation-delay: 3.6s; }
-  .hero-layer-path { animation-delay: 4.5s; }
-  .hero-layer-lamp { animation-delay: 5.4s; }
-  .hero-layer-gate { animation-delay: 6.3s; }
-  .hero-layer-horse { animation-delay: 7.2s; }
-  .hero-layer-human { animation-delay: 8.1s; }
-  .hero-layer-tree { animation-delay: 9s; }
+  .hero-layer-tree { --glow-delay: 0s; }
+  .hero-layer-lamp { --glow-delay: 1.8s; }
+  .hero-layer-path { --glow-delay: 3.6s; }
+  .hero-layer-river { --glow-delay: 5.4s; }
+  .hero-layer-bridge { --glow-delay: 7.2s; }
+  .hero-layer-forest { --glow-delay: 9s; }
+  .hero-layer-temple { --glow-delay: 10.8s; }
+  .hero-layer-sky { --glow-delay: 12.6s; }
+  .hero-layer-gate { --glow-delay: 14.4s; }
+  .hero-layer-human { --glow-delay: 16.2s; }
+  .hero-layer-horse { --glow-delay: 18s; }
 }
 
 /* Full 2986x1280 layers aligned directly over hero-base.webp */
