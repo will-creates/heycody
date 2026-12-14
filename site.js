@@ -1331,9 +1331,9 @@
       if (pdfPayLink) {
         const cleanId = invNumber.textContent.trim();
         const cleanDue = dueNow.toFixed(2);
-        const fullUrl = `https://lorebound.xyz/pay.html?invoice=${encodeURIComponent(cleanId)}&amount=${encodeURIComponent(cleanDue)}`;
+        const fullUrl = `https://loreborn.xyz/pay.html?invoice=${encodeURIComponent(cleanId)}&amount=${encodeURIComponent(cleanDue)}`;
         pdfPayLink.href = fullUrl;
-        pdfPayLink.textContent = `lorebound.xyz/pay.html?invoice=${cleanId}&amount=${cleanDue}`;
+        pdfPayLink.textContent = `loreborn.xyz/pay.html?invoice=${cleanId}&amount=${cleanDue}`;
       }
 
       syncPage2Breakdown(subtotal, dueNow);
@@ -1592,7 +1592,7 @@
         ``,
         `Best,`,
         `Cody`,
-        `Loreborn — lorebound.xyz`
+        `Loreborn — loreborn.xyz`
       ].join('\n');
 
       if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lorebound.xyz/sitemap.xml
+Sitemap: https://loreborn.xyz/sitemap.xml
