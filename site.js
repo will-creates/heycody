@@ -732,7 +732,7 @@
       $('#enrollTitle').textContent = planTitle;
       $('#enrollPrice').textContent = price;
       if ($('#enrollTimeline')) $('#enrollTimeline').textContent = timeline ? `Timeline: ${timeline}` : 'Selected deliverable';
-      if ($('#enrollDesc')) $('#enrollDesc').textContent = desc || 'Share your project details below to prepare your invoice and email brief to hello@heycody.site.';
+      if ($('#enrollDesc')) $('#enrollDesc').textContent = desc || 'Share your project details below to prepare your invoice and email brief to hello@loreborn.xyz.';
       $('#enrollPlan').value = planKey;
       if ($('#enrollPlanTitle')) $('#enrollPlanTitle').value = planTitle;
       if ($('#enrollPlanPrice')) $('#enrollPlanPrice').value = price;
@@ -795,7 +795,7 @@
       };
 
       try {
-        localStorage.setItem('heycody_last_lead', JSON.stringify(leadData));
+        localStorage.setItem('loreborn_last_lead', JSON.stringify(leadData));
       } catch (err) {}
 
       const params = new URLSearchParams(leadData);
@@ -817,7 +817,7 @@
         `Prepared invoice: ${invoiceAbsUrl}`
       ].join('\n');
       const emailLink = document.createElement('a');
-      emailLink.href = `mailto:hello@heycody.site?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      emailLink.href = `mailto:hello@loreborn.xyz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       emailLink.target = '_blank';
       emailLink.rel = 'noopener';
       emailLink.style.position = 'fixed';
@@ -885,7 +885,7 @@
         qGoals
       ].join('\n');
 
-      const mailtoHref = `mailto:hello@heycody.site?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(compiledBriefText)}`;
+      const mailtoHref = `mailto:hello@loreborn.xyz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(compiledBriefText)}`;
       if (quotePreview) quotePreview.textContent = compiledBriefText;
       if (quoteMailtoLink) quoteMailtoLink.href = mailtoHref;
       quoteForm.style.display = 'none';
@@ -1159,7 +1159,13 @@
 
     let depositRatio = 0.5;
     const YEAR = new Date().getFullYear();
-    const COUNTER_KEY = 'heycody_inv_seq';
+    const COUNTER_KEY = 'loreborn_inv_seq';
+    const previousCounterKey = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
+      .find((key) => key && key !== COUNTER_KEY && key.endsWith('_inv_seq'));
+    if (localStorage.getItem(COUNTER_KEY) === null && previousCounterKey) {
+      const previousCounter = localStorage.getItem(previousCounterKey);
+      if (previousCounter !== null) localStorage.setItem(COUNTER_KEY, previousCounter);
+    }
 
     const presets = {
       'character-world-concept': {
@@ -1290,9 +1296,9 @@
         const selarUnits = dueNow > 0 ? Math.max(1, Math.ceil(dueNow / 50)) : 0;
         const balance = Math.max(0, subtotal - dueNow);
         if (depositRatio === 1.0) {
-          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 100% Upfront Payment (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) settles the full production scope and locks studio calendar dates immediately.`;
+          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 100% Upfront Payment (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) settles the full production scope and reserves your dates on my calendar.`;
         } else {
-          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 50% Deposit Due Now (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) locks dedicated studio calendar dates immediately; the remaining 50% balance (${fmt(balance)}) is due upon final preview sign-off prior to uncompressed master release.`;
+          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 50% Deposit Due Now (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) reserves dedicated dates on my calendar; the remaining 50% balance (${fmt(balance)}) is due before I deliver the uncompressed master.`;
         }
       }
     }
@@ -1325,9 +1331,9 @@
       if (pdfPayLink) {
         const cleanId = invNumber.textContent.trim();
         const cleanDue = dueNow.toFixed(2);
-        const fullUrl = `https://heycody.site/pay.html?invoice=${encodeURIComponent(cleanId)}&amount=${encodeURIComponent(cleanDue)}`;
+        const fullUrl = `https://lorebound.xyz/pay.html?invoice=${encodeURIComponent(cleanId)}&amount=${encodeURIComponent(cleanDue)}`;
         pdfPayLink.href = fullUrl;
-        pdfPayLink.textContent = `heycody.site/pay.html?invoice=${cleanId}&amount=${cleanDue}`;
+        pdfPayLink.textContent = `lorebound.xyz/pay.html?invoice=${cleanId}&amount=${cleanDue}`;
       }
 
       syncPage2Breakdown(subtotal, dueNow);
@@ -1559,7 +1565,7 @@
 
     $('#invEmailBtn').addEventListener('click', () => {
       const rawEmail = $('#invClientEmail').textContent.trim();
-      const isClientEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) && rawEmail.toLowerCase() !== 'client@company.com';
+      const isClientEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail);
       const to = isClientEmail ? rawEmail : '';
       if (!to) {
         showToast('Enter a valid client email before opening the invoice draft.');
@@ -1571,22 +1577,22 @@
       const total = $('#invGrandTotal').textContent.trim();
       const due = $('#invDueNow').textContent.trim();
 
-      const subject = `Invoice ${id} — ${scope} (heycody.fx)`;
+      const subject = `Invoice ${id} — ${scope} (Loreborn)`;
       const body = [
         `Hi ${client},`,
         ``,
-        `Attached is your invoice (${id}) along with our Payment Terms and Creative Production Terms & Conditions for ${scope}.`,
+        `Attached is your invoice (${id}) along with my payment terms and creative production terms for ${scope}.`,
         ``,
         `Summary:`,
         `• Total Project Value: ${total}`,
         `• Amount Due Now: ${due}`,
         `• Reference: ${id}`,
         ``,
-        `Once the initial payment clears, your production dates lock immediately and we will begin concept & style-frame direction.`,
+        `Once the initial payment clears, I will begin concept & style-frame direction and reserve your production dates.`,
         ``,
         `Best,`,
         `Cody`,
-        `heycody.fx — heycody.site`
+        `Loreborn — lorebound.xyz`
       ].join('\n');
 
       if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});
@@ -1664,7 +1670,7 @@
     siteContactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const formData = new FormData(siteContactForm);
-      const subject = (formData.get('subject') || 'New Project Inquiry — heycody.fx').toString();
+      const subject = (formData.get('subject') || 'New Project Inquiry — Loreborn').toString();
       const body = [
         'NEW PROJECT INQUIRY',
         '',
@@ -1680,7 +1686,7 @@
         contactStatus.style.color = '';
         contactStatus.textContent = 'Email draft opened — send it from your email app to complete your inquiry.';
       }
-      window.location.href = `mailto:hello@heycody.site?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:hello@loreborn.xyz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
   }
 
@@ -1690,7 +1696,7 @@
     const PAY_CONFIG = {
       selarUrl: 'https://selar.com/cinematiclaunch',
       unitPrice: 50,
-      email: 'hello@heycody.site',
+      email: 'hello@loreborn.xyz',
       bankText: [
         'Account Name: Godswill Awaghor',
         'Bank Name: Lead Bank',
@@ -1815,7 +1821,7 @@
         const fb = $('#payBankFeedback');
         if (fb) {
           fb.style.display = 'block';
-          fb.textContent = 'Please enter the sender account name so we can match your transfer.';
+          fb.textContent = 'Please enter the sender account name so I can match your transfer.';
         }
         return;
       }
@@ -1826,7 +1832,7 @@
       const fb = $('#payBankFeedback');
       if (fb) {
         fb.style.display = 'block';
-        fb.textContent = 'Confirmation copied — opening your email client to notify Cody...';
+        fb.textContent = 'Confirmation copied — opening your email client to notify me...';
       }
       window.location.href = `mailto:${PAY_CONFIG.email}?subject=${encodeURIComponent('Bank Transfer Sent: ' + ref)}&body=${encodeURIComponent(body)}`;
     });
@@ -1849,7 +1855,7 @@
       const fb = $('#payCryptoFeedback');
       if (fb) {
         fb.style.display = 'block';
-        fb.textContent = 'TXID receipt copied — opening your email client to notify Cody...';
+        fb.textContent = 'TXID receipt copied — opening your email client to notify me...';
       }
       window.location.href = `mailto:${PAY_CONFIG.email}?subject=${encodeURIComponent('USDC Payment Sent: ' + ref)}&body=${encodeURIComponent(body)}`;
     });

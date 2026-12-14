@@ -1,4 +1,4 @@
-heycody.fx website — static site (no build step needed)
+Loreborn website — static site (no build step needed)
 
 OPEN LOCALLY: double-click index.html.
 PUBLISH: upload this whole folder as-is to Netlify, Vercel, Cloudflare Pages or GitHub Pages.
