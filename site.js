@@ -1,4 +1,33 @@
 (function() {
+  /* ===== PRICING — EDIT PRICES HERE ONLY ===== */
+  /* worldBuild, moodPiece, narrativeFilm, customFrom, depositPercent */
+  const PRICING = {
+    worldBuild: 400,
+    moodPiece: 600,
+    narrativeFilm: 1500,
+    customFrom: 2500,
+    depositPercent: 50
+  };
+  /* ===== END PRICING ===== */
+
+  const syncStaticPricing = () => {
+    const prices = {
+      'price-world-build': PRICING.worldBuild,
+      'price-mood-piece': PRICING.moodPiece,
+      'price-narrative-film': PRICING.narrativeFilm,
+      'price-custom-from': PRICING.customFrom,
+      'deposit-percent': PRICING.depositPercent
+    };
+    Object.entries(prices).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    });
+    $$('[data-preset="world-build"]').forEach((el) => el.dataset.price = `$${PRICING.worldBuild}`);
+    $$('[data-preset="mood-piece"]').forEach((el) => el.dataset.price = `$${PRICING.moodPiece}`);
+    $$('[data-preset="narrative-brand-film"]').forEach((el) => el.dataset.price = `$${PRICING.narrativeFilm}`);
+  };
+  syncStaticPricing();
+
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
 
@@ -635,7 +664,7 @@
     const orbitFrames = [
       { tag: 'I · Character',   w: 330, h: 232, img: 'img/hero-base.webp',   pos: '72% 72%', filter: 'contrast(1.08) brightness(0.88)' },
       { tag: 'II · Key Art',    w: 235, h: 310, img: 'img/hero-temple.webp', pos: '36% 42%', filter: 'saturate(1.08) contrast(1.06) brightness(0.92)' },
-      { tag: 'III · AAA Trailer',w: 300, h: 215, img: 'img/hero-bridge.webp', pos: '58% 72%', filter: 'contrast(1.1) brightness(0.9)' },
+      { tag: 'III · Narrative Film',w: 300, h: 215, img: 'img/hero-bridge.webp', pos: '58% 72%', filter: 'contrast(1.1) brightness(0.9)' },
       { tag: 'IV · AI Film',    w: 240, h: 318, img: 'img/hero-forest.webp', pos: '82% 48%', filter: 'saturate(1.12) contrast(1.05) brightness(0.92)' },
       { tag: 'V · Lore Bible',  w: 320, h: 224, img: 'img/hero-gate.webp',   pos: '50% 48%', filter: 'contrast(1.06) brightness(0.88)' },
       { tag: 'VI · Brand World',w: 305, h: 218, img: 'img/hero-base.webp',   pos: '42% 52%', filter: 'saturate(0.95) contrast(1.08) brightness(0.88)' }
@@ -781,7 +810,7 @@
 
       const fd = new FormData(form);
       const leadData = {
-        plan: (fd.get('plan') || 'brand-film-aaa-trailer').toString().trim().toLowerCase(),
+        plan: (fd.get('plan') || 'narrative-brand-film').toString().trim().toLowerCase(),
         title: (fd.get('title') || '').toString().trim(),
         price: (fd.get('price') || '').toString().trim(),
         timeline: (fd.get('timeline') || '').toString().trim(),
@@ -1157,7 +1186,7 @@
     const statusText = $('#invStatusText');
     const toast = $('#invToast');
 
-    let depositRatio = 0.5;
+    let depositRatio = PRICING.depositPercent / 100;
     const YEAR = new Date().getFullYear();
     const COUNTER_KEY = 'loreborn_inv_seq';
     const previousCounterKey = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
@@ -1168,62 +1197,54 @@
     }
 
     const presets = {
-      'character-world-concept': {
-        split: 0.5,
-        scope: '01 / Character & World Concept',
-        turnaround: '4–6 days · 2 revision rounds',
+      'world-build': {
+        split: PRICING.depositPercent / 100,
+        scope: '01 / World Build',
+        turnaround: '4 to 6 days',
         items: [
           {
-            title: '01 / Character & World Concept',
-            desc: '1× Hero Character Turnaround Sheet OR 3× Environment/Key Art Frames, Color & Lighting Palette Sheet, 4K PNGs + commercial rights · 4–6 days · 2 revision rounds',
+            title: '01 / World Build',
+            desc: 'Brand world brief and lore sheet, character sheets and concept frames, color and lighting guide, hand-directed style frames you approve',
             qty: 1,
-            rate: 200
+            rate: PRICING.worldBuild
           }
         ]
       },
-      'brand-ad-teaser-spot': {
-        split: 0.5,
-        scope: '02 / Brand Ad or Teaser Spot (15–30s)',
-        turnaround: '7–10 days · 2 revision rounds',
+      'mood-piece': {
+        split: PRICING.depositPercent / 100,
+        scope: '02 / Mood Piece',
+        turnaround: '5 to 7 days',
         items: [
           {
-            title: '01 / Brand Ad or Teaser Spot (15–30s)',
-            desc: 'Approved Style Frame Deck, 1× 4K 16:9 Master Spot, 1× 9:16 Vertical Cutdown, Custom Sound Design & SFX + commercial license · 7–10 days · 2 revision rounds',
+            title: '01 / Mood Piece',
+            desc: 'Style frames approved before production, vertical and horizontal versions, 2 revision rounds',
             qty: 1,
-            rate: 400
+            rate: PRICING.moodPiece
           }
         ]
       },
-      'brand-film-aaa-trailer': {
-        split: 0.5,
-        scope: '03 / Brand Film or AAA Trailer (45–60s)',
-        turnaround: '10–14 days · 2 revision rounds',
+      'narrative-brand-film': {
+        split: PRICING.depositPercent / 100,
+        scope: '03 / Narrative Brand Film',
+        turnaround: '10 to 14 days',
         items: [
           {
-            title: '01 / Brand Film or AAA Trailer (45–60s)',
-            desc: 'Storyboard & Style Frame Deck, 1× 4K 16:9 Master Film, 2× 9:16 Vertical Cutdowns, Bespoke Sound Design & Grade + commercial license · 10–14 days · 2 revision rounds',
+            title: '01 / Narrative Brand Film',
+            desc: 'Brief and world scope, style frames approved before production, directed and finished with sound design, final master and vertical cutdowns, 2 structured revision rounds',
             qty: 1,
-            rate: 800
+            rate: PRICING.narrativeFilm
           }
         ]
       }
     };
 
     const planAliases = {
-      'character-world-concept': 'character-world-concept',
-      'character': 'character-world-concept',
-      'concept': 'character-world-concept',
-      '01': 'character-world-concept',
-      'brand-ad-teaser-spot': 'brand-ad-teaser-spot',
-      'ad': 'brand-ad-teaser-spot',
-      'teaser': 'brand-ad-teaser-spot',
-      'spot': 'brand-ad-teaser-spot',
-      '02': 'brand-ad-teaser-spot',
-      'brand-film-aaa-trailer': 'brand-film-aaa-trailer',
-      'film': 'brand-film-aaa-trailer',
-      'trailer': 'brand-film-aaa-trailer',
-      'aaa': 'brand-film-aaa-trailer',
-      '03': 'brand-film-aaa-trailer',
+      'world-build': 'world-build',
+      'mood-piece': 'mood-piece',
+      'narrative-brand-film': 'narrative-brand-film',
+      '01': 'world-build',
+      '02': 'mood-piece',
+      '03': 'narrative-brand-film',
       'custom-world-scope': 'custom-world-scope',
       'custom': 'custom-world-scope',
       '04': 'custom-world-scope'
@@ -1298,7 +1319,7 @@
         if (depositRatio === 1.0) {
           p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 100% Upfront Payment (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) settles the full production scope and reserves your dates on my calendar.`;
         } else {
-          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — 50% Deposit Due Now (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) reserves dedicated dates on my calendar; the remaining 50% balance (${fmt(balance)}) is due before I deliver the uncompressed master.`;
+          p2Billing.textContent = `Total Project Value: ${fmt(subtotal)} — ${PRICING.depositPercent}% Deposit Due Now (${fmt(dueNow)} / ${selarUnits}× $50 Selar units) reserves dedicated dates on my calendar; the remaining ${100 - PRICING.depositPercent}% balance (${fmt(balance)}) is due before I deliver the uncompressed master.`;
         }
       }
     }
@@ -1322,9 +1343,9 @@
         $('#invBalanceRow').style.display = 'none';
         if (!statusPill.classList.contains('is-paid')) statusText.textContent = '100% UPFRONT DUE';
       } else {
-        $('#invDueLabel').textContent = 'Amount Due Now (50% Deposit)';
+        $('#invDueLabel').textContent = `Amount Due Now (${PRICING.depositPercent}% Deposit)`;
         $('#invBalanceRow').style.display = 'flex';
-        if (!statusPill.classList.contains('is-paid')) statusText.textContent = '50% DEPOSIT DUE';
+        if (!statusPill.classList.contains('is-paid')) statusText.textContent = `${PRICING.depositPercent}% DEPOSIT DUE`;
       }
 
       const pdfPayLink = $('#invPdfPayLink');
@@ -1357,16 +1378,16 @@
 
     function applyCustomScope({ title, desc, timeline, total }) {
       const cleanTitle = (title || 'Custom World & Scope').trim();
-      const rawAmount = Math.max(100, num(total) || 1200);
-      const roundedAmount = Math.round(rawAmount / 100) * 100 || 1200;
+      const rawAmount = Math.max(100, num(total) || PRICING.customFrom);
+      const roundedAmount = Math.round(rawAmount / 100) * 100 || PRICING.customFrom;
       const cleanTimeline = (timeline || '14–21 days · 2 revision rounds').trim();
       const cleanDesc = (desc || 'Custom visual world deliverables + commercial license').trim();
 
-      depositRatio = 0.5;
+      depositRatio = PRICING.depositPercent / 100;
       statusPill.classList.remove('is-paid');
       const selectEl = $('#invPreset');
       if (selectEl) selectEl.value = 'custom-world-scope';
-      $('#invSplitBtn').textContent = 'Split: 50% Deposit';
+      $('#invSplitBtn').textContent = `Split: ${PRICING.depositPercent}% Deposit`;
       $('#invScope').textContent = `04 / ${cleanTitle}`;
       $('#invTurnaround').textContent = cleanTimeline;
       itemsBody.innerHTML = '';
@@ -1386,7 +1407,7 @@
           title: customTitleIn?.value || 'Custom World & Scope',
           desc: customDescIn?.value || 'Full Character & Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights',
           timeline: customTimelineIn?.value || '14–21 days · 2 revision rounds',
-          total: customTotalIn?.value || 1200
+          total: customTotalIn?.value || PRICING.customFrom
         });
         return;
       }
@@ -1397,7 +1418,7 @@
       statusPill.classList.remove('is-paid');
       const selectEl = $('#invPreset');
       if (selectEl) selectEl.value = key;
-      $('#invSplitBtn').textContent = depositRatio === 0.5 ? 'Split: 50% Deposit' : 'Split: 100% Upfront';
+      $('#invSplitBtn').textContent = depositRatio === PRICING.depositPercent / 100 ? `Split: ${PRICING.depositPercent}% Deposit` : 'Split: 100% Upfront';
       $('#invScope').textContent = p.scope;
       $('#invTurnaround').textContent = p.turnaround;
       itemsBody.innerHTML = '';
@@ -1463,6 +1484,9 @@
         timeline: qTimeline || '14–21 days · 2 revision rounds',
         total: roundedPrice
       });
+    }
+    else {
+      applyPreset('narrative-brand-film');
     }
 
     if (q.get('brand')) $('#invClientBrand').textContent = q.get('brand');
@@ -1545,13 +1569,13 @@
     $('#invPreset')?.addEventListener('change', (e) => applyPreset(e.target.value));
 
     $('#invSplitBtn').addEventListener('click', () => {
-      depositRatio = depositRatio === 0.5 ? 1.0 : 0.5;
-      $('#invSplitBtn').textContent = depositRatio === 0.5 ? 'Split: 50% Deposit' : 'Split: 100% Upfront';
+      depositRatio = depositRatio === PRICING.depositPercent / 100 ? 1.0 : PRICING.depositPercent / 100;
+      $('#invSplitBtn').textContent = depositRatio === PRICING.depositPercent / 100 ? `Split: ${PRICING.depositPercent}% Deposit` : 'Split: 100% Upfront';
       recalc();
     });
 
     const statuses = [
-      { text: '50% DEPOSIT DUE', paid: false },
+      { text: `${PRICING.depositPercent}% DEPOSIT DUE`, paid: false },
       { text: '100% UPFRONT DUE', paid: false },
       { text: 'BALANCE DUE', paid: false },
       { text: 'PAID IN FULL', paid: true }
