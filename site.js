@@ -26,10 +26,9 @@
     $$('[data-preset="mood-piece"]').forEach((el) => el.dataset.price = `$${PRICING.moodPiece}`);
     $$('[data-preset="narrative-brand-film"]').forEach((el) => el.dataset.price = `$${PRICING.narrativeFilm}`);
   };
-  syncStaticPricing();
-
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
+  syncStaticPricing();
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
