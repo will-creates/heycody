@@ -4,25 +4,23 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>Loreborn — Project Invoices &amp; Creative Production Terms</title>
-<meta name="description" content="Create an invoice for narrative launch films, brand films, or visual world-building. Review my production terms, then contact me to discuss your project."/>
+<meta name="description" content="Create an invoice for genre design, a genre teaser or a brand film. Review my production terms, then contact me to discuss your project."/>
 <link rel="canonical" href="https://loreborn.xyz/invoice.html"/>
 <meta property="og:title" content="Loreborn — Project Invoices &amp; Creative Production Terms"/>
-<meta property="og:description" content="Create an invoice for narrative launch films, brand films, or visual world-building. Review my production terms, then contact me to discuss your project."/>
+<meta property="og:description" content="Create an invoice for genre design, a genre teaser or a brand film. Review my production terms, then contact me to discuss your project."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://loreborn.xyz/invoice.html"/>
 <meta property="og:site_name" content="Loreborn"/>
-<meta property="og:image" content="https://loreborn.xyz/img/hero-base.webp"/>
-<meta property="og:image:alt" content="Cinematic landscape artwork for Loreborn narrative films and visual world-building."/>
+<meta property="og:image" content="https://loreborn.xyz/img/gloves.webp"/>
+<meta property="og:image:alt" content="Boxing gloves in smoke, from the Loreborn site."/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Loreborn — Project Invoices &amp; Creative Production Terms"/>
-<meta name="twitter:description" content="Create an invoice for narrative launch films, brand films, or visual world-building. Review my production terms, then contact me to discuss your project."/>
-<meta name="twitter:image" content="https://loreborn.xyz/img/hero-base.webp"/>
-<meta name="twitter:image:alt" content="Cinematic landscape artwork for Loreborn narrative films and visual world-building."/>
+<meta name="twitter:description" content="Create an invoice for genre design, a genre teaser or a brand film. Review my production terms, then contact me to discuss your project."/>
+<meta name="twitter:image" content="https://loreborn.xyz/img/gloves.webp"/>
+<meta name="twitter:image:alt" content="Boxing gloves in smoke, from the Loreborn site."/>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23070708' fill-rule='evenodd' clip-rule='evenodd' d='M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z'/%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
+<link href="loreborn.css" rel="stylesheet"/>
 </head>
 <body class="inv-page">
 
@@ -35,9 +33,9 @@
     <a class="inv-tb-btn" href="work.html" style="text-decoration:none;">Work</a>
     <span class="inv-tb-label">Service</span>
     <select aria-label="Load Service Preset" class="inv-select" id="invPreset">
-      <option value="world-build">01 / World Build</option>
-      <option value="mood-piece">02 / Mood Piece</option>
-      <option selected value="narrative-brand-film">03 / Narrative Brand Film</option>
+      <option value="genre-design">01 / Genre Design</option>
+      <option value="genre-teaser">02 / Genre Teaser</option>
+      <option selected value="brand-film">03 / Brand Film</option>
       <option value="custom-world-scope">04 / Custom Scope</option>
     </select>
 
@@ -59,7 +57,7 @@
   </div>
 </div>
 
-<!-- Non-printing Custom Scope Entry Bar (Tier 04 Manual Mode) -->
+<!-- Non-printing Custom Scope Entry Bar (custom work) -->
 <section aria-label="Custom World and Scope Quote Builder" class="inv-custom-drawer" id="invCustomDrawer">
   <div class="inv-custom-head">
     <div>
@@ -71,7 +69,7 @@
   <form class="inv-custom-grid" id="invCustomForm">
     <label class="inv-custom-field">
       <span>Project Title</span>
-      <input id="invCustomTitle" placeholder="e.g. Extended Brand Film & Lore Bible" required type="text" value="Custom Scope"/>
+      <input id="invCustomTitle" placeholder="e.g. Spring launch campaign" required type="text" value="Custom Scope"/>
     </label>
     <label class="inv-custom-field">
       <span>Timeline &amp; Revisions</span>
@@ -79,11 +77,11 @@
     </label>
     <label class="inv-custom-field">
       <span>Total Amount ($100 increments, USD)</span>
-      <input id="invCustomTotal" min="100" placeholder="2500" required step="100" type="number" value="2500"/>
+      <input id="invCustomTotal" min="100" placeholder="3000" required step="100" type="number" value="3000"/>
     </label>
     <label class="inv-custom-field inv-custom-wide">
       <span>Scope &amp; Deliverables Breakdown</span>
-      <input id="invCustomDesc" placeholder="e.g. Full Character & Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights" required type="text" value="Full Character &amp; Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights"/>
+      <input id="invCustomDesc" placeholder="e.g. Two films, key art and vertical cutdowns, with commercial rights" required type="text" value="Campaign scope agreed on a call, with commercial rights"/>
     </label>
     <div class="inv-custom-actions">
       <button class="inv-tb-btn inv-tb-primary" type="submit">Apply Custom Quote to Invoice</button>
@@ -103,7 +101,7 @@
         </svg>
         <div>
           <div class="inv-brand-name" contenteditable="true">Loreborn</div>
-          <div class="inv-brand-tag" contenteditable="true">@the.loreborn · Visual worlds, trailers &amp; AI cinema</div>
+          <div class="inv-brand-tag" contenteditable="true">@the.loreborn · I give your product a genre</div>
         </div>
       </div>
 
@@ -131,7 +129,7 @@
       <div>
         <div class="inv-sub-kicker">loreborn.xyz · @the.loreborn</div>
         <div class="inv-sub-title">CREATIVE PRODUCTION (01)</div>
-        <div class="inv-sub-scope">Track: <span contenteditable="true" id="invScope">03 / Narrative Brand Film</span> · Timeline: <span contenteditable="true" id="invTurnaround">10 to 14 days</span></div>
+        <div class="inv-sub-scope">Track: <span contenteditable="true" id="invScope">03 / Brand Film</span> · Timeline: <span contenteditable="true" id="invTurnaround">10 to 14 days</span></div>
         <div class="inv-sub-scope" id="invTargetLaunchWrap" style="display:none;">Target Release: <span contenteditable="true" id="invTargetLaunch"></span></div>
         <div class="inv-sub-scope" id="invGoalWrap" style="display:none;">Creative Brief: <span contenteditable="true" id="invClientGoal"></span></div>
         <button class="inv-status" id="invStatusPill" title="Click to cycle status" type="button">
@@ -142,10 +140,10 @@
 
       <div class="inv-billed-grid">
         <div class="inv-bg-label">Billed to:</div>
-        <div class="inv-bg-val inv-bg-strong" contenteditable="true" id="invClientBrand">[Studio / Brand / Game]</div>
+        <div class="inv-bg-val inv-bg-strong" contenteditable="true" id="invClientBrand">[Brand]</div>
 
         <div class="inv-bg-label">Attn:</div>
-        <div class="inv-bg-val" contenteditable="true" id="invClientName">[Client / Creator Name]</div>
+        <div class="inv-bg-val" contenteditable="true" id="invClientName">[Client name]</div>
 
         <div class="inv-bg-label">Location:</div>
         <div class="inv-bg-val" contenteditable="true">[Client City / Country]</div>
@@ -168,7 +166,7 @@
         <tbody id="invItemsBody">
           <tr>
             <td class="inv-col-main">
-              <div class="inv-item-title" contenteditable="true">01 / Narrative Brand Film</div>
+              <div class="inv-item-title" contenteditable="true">01 / Brand Film</div>
               <div class="inv-item-desc" contenteditable="true"></div>
             </td>
             <td class="inv-num inv-col-qty"><span class="inv-num-val js-qty" contenteditable="true">1</span></td>
@@ -265,7 +263,7 @@
     <div class="inv-clauses">
       <div class="inv-clause">
         <div class="inv-clause-h">01 / Commissioned Track &amp; Active Scope</div>
-        <p><strong id="invP2ScopeTitle">03 / Narrative Brand Film</strong> — <span id="invP2Deliverables"></span></p>
+        <p><strong id="invP2ScopeTitle">03 / Brand Film</strong> — <span id="invP2Deliverables"></span></p>
       </div>
 
       <div class="inv-clause">
@@ -328,7 +326,7 @@
     <div class="inv-clauses">
       <div class="inv-clause">
         <div class="inv-clause-h">01 / Concept &amp; Style-Frame Sign-Off</div>
-        <p>Every creative production begins with concept direction and style-frame approval prior to full assembly so character look, color palette, lighting, and atmosphere align 100%. Once style frames or turnarounds are approved, fundamental changes to art direction, lore premise, or story structure constitute a new scope request.</p>
+        <p>Every creative production begins with concept direction and style-frame approval prior to full assembly so character look, color palette, lighting, and atmosphere align 100%. Once style frames or turnarounds are approved, fundamental changes to art direction, world or story structure constitute a new scope request.</p>
       </div>
 
       <div class="inv-clause">
@@ -338,12 +336,12 @@
 
       <div class="inv-clause">
         <div class="inv-clause-h">03 / Client Materials &amp; Turnaround Windows</div>
-        <p>Estimated turnaround begins once both the booking deposit and all required client materials (footage, lore briefs, brand marks, or audio stems) are received. Feedback delays exceeding 7 business days shift final delivery dates proportionally.</p>
+        <p>Estimated turnaround begins once both the booking deposit and all required client materials (product photos, brand marks, footage or audio) are received. Feedback delays exceeding 7 business days shift final delivery dates proportionally.</p>
       </div>
 
       <div class="inv-clause">
         <div class="inv-clause-h">04 / Intellectual Property &amp; Commercial Usage Rights</div>
-        <p>Upon full settlement of 100% of the invoice value, Client receives a worldwide, perpetual commercial license to distribute, exhibit, and adapt the final delivered assets across games, films, broadcasts, trailers, and digital channels. Working project files, proprietary workflows, and unused concepts remain my property unless licensed separately.</p>
+        <p>Upon full settlement of 100% of the invoice value, Client receives a worldwide, perpetual commercial license to distribute, exhibit, and adapt the final delivered assets across films, broadcasts, retail, print and digital channels. Working project files, proprietary workflows, and unused concepts remain my property unless licensed separately.</p>
       </div>
 
       <div class="inv-clause">
@@ -367,7 +365,7 @@
         </svg>
         <div>
           <strong>Loreborn — @the.loreborn</strong><br/>
-          <span>hello@loreborn.xyz · Visual worlds &amp; narrative brand films.</span>
+          <span>hello@loreborn.xyz · I give your product a genre.</span>
         </div>
       </div>
       <div class="inv-doc-footright">loreborn.xyz · Page 03 / 03</div>
@@ -377,6 +375,6 @@
 
 <div aria-live="polite" class="inv-toast" id="invToast"></div>
 
-<script src="site.js?v=46c71b8"></script>
+<script src="site.js"></script>
 </body>
 </html>

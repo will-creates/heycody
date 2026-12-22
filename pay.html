@@ -2,35 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<title>Loreborn — Secure Project Payment &amp; Checkout Options</title>
-<meta name="description" content="Complete payment for your narrative launch film, brand film, or world-building project. Review secure payment options and checkout with Loreborn."/>
+<title>Payment | Loreborn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content="Pay your Loreborn project deposit by card, US bank transfer or USDC."/>
 <link rel="canonical" href="https://loreborn.xyz/pay.html"/>
-<meta property="og:title" content="Loreborn — Secure Project Payment &amp; Checkout Options"/>
-<meta property="og:description" content="Complete payment for your narrative launch film, brand film, or world-building project. Review secure payment options and checkout with Loreborn."/>
+<meta property="og:title" content="Payment | Loreborn"/>
+<meta property="og:description" content="Pay your Loreborn project deposit by card, US bank transfer or USDC."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://loreborn.xyz/pay.html"/>
 <meta property="og:site_name" content="Loreborn"/>
-<meta property="og:image" content="https://loreborn.xyz/img/hero-base.webp"/>
-<meta property="og:image:alt" content="Cinematic landscape artwork for Loreborn narrative films and visual world-building."/>
+<meta property="og:image" content="https://loreborn.xyz/img/gloves.webp"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Loreborn — Secure Project Payment &amp; Checkout Options"/>
-<meta name="twitter:description" content="Complete payment for your narrative launch film, brand film, or world-building project. Review secure payment options and checkout with Loreborn."/>
-<meta name="twitter:image" content="https://loreborn.xyz/img/hero-base.webp"/>
-<meta name="twitter:image:alt" content="Cinematic landscape artwork for Loreborn narrative films and visual world-building."/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23F4F3F0' fill-rule='evenodd' clip-rule='evenodd' d='M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z'/%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="loreborn.css" rel="stylesheet"/>
+<meta name="robots" content="noindex"/>
 </head>
-<body class="pay-page">
+<body>
 <header class="site-header">
   <nav aria-label="Main Navigation" class="nav" id="mainNav">
-    <a aria-label="Loreborn" class="brand" href="index.html">
-      <svg aria-hidden="true" class="brand-mark" fill="none" height="24" style="width:24px;height:24px;min-width:24px;flex-shrink:0;" viewBox="0 0 100 100" width="24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/></svg>
-    </a>
+    <a aria-label="Loreborn" class="brand" href="index.html"><svg aria-hidden="true" class="brand-mark" fill="none" height="24" style="width:24px;height:24px;min-width:24px;flex-shrink:0;" viewBox="0 0 100 100" width="24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/></svg></a>
     <div class="nav-r">
       <ul class="links">
         <li><a href="index.html">Home</a></li>
@@ -39,7 +30,7 @@
         <li><a href="index.html#process">Process</a></li>
         <li><a href="index.html#about">About</a></li>
       </ul>
-      <a class="nav-cta" href="offers.html">Start a project</a>
+      <a class="nav-cta" href="index.html#contact">Work with me</a>
       <button aria-expanded="false" aria-label="Toggle menu" class="burger" id="burgerBtn"><span></span><span></span></button>
     </div>
   </nav>
@@ -47,14 +38,14 @@
 
 <div aria-label="Mobile Navigation" class="mnav" id="mobileNav">
   <ul>
-    <li><a class="l" href="index.html">Home</a></li>
-    <li><a class="l" href="work.html">Work</a></li>
-    <li><a class="l" href="offers.html">Services</a></li>
-    <li><a class="l" href="index.html#process">Process</a></li>
-    <li><a class="l" href="index.html#about">About</a></li>
-    <li><a class="l" href="index.html#contact">Contact</a></li>
+        <li><a class="l" href="index.html">Home</a></li>
+        <li><a class="l" href="work.html">Work</a></li>
+        <li><a class="l" href="offers.html">Services</a></li>
+        <li><a class="l" href="index.html#process">Process</a></li>
+        <li><a class="l" href="index.html#about">About</a></li>
+        <li><a class="l" href="index.html#contact">Contact</a></li>
   </ul>
-  <a class="btn btn-p" href="offers.html">Start a project <span class="btn-arrow">→</span></a>
+  <a class="btn btn-p" href="index.html#contact">Work with me</a>
 </div>
 
 <main class="pay-main" id="payCheckout">
@@ -80,20 +71,13 @@
           </div>
         </label>
       </div>
-      <div class="pay-tier-guide">
-        <span>50% deposits in $50 Selar units:</span>
-        <span>$200 Tier → $100 (2×)</span>
-        <span>·</span>
-        <span>$400 Tier → $200 (4×)</span>
-        <span>·</span>
-        <span>$800 Tier → $400 (8×)</span>
-      </div>
+      <div class="pay-tier-guide" id="payTierGuide"></div>
     </section>
 
     <section aria-label="Payment Rails" class="pay-card" data-reveal data-reveal-delay="80">
       <div class="pay-card-head">
         <h2 class="tag pay-section-title">Payment methods</h2>
-        <span class="pay-mono-note">loreborn.xyz // secure settlement</span>
+        <span class="pay-mono-note">loreborn.xyz</span>
       </div>
 
       <div aria-label="Payment methods" class="tabs pay-tabs" role="tablist">
@@ -152,9 +136,10 @@
   </div>
 </main>
 
+
 <footer>
   <div class="wrap footer-inner">
-    <div class="footer-copy">    <svg aria-hidden="true" class="brand-mark" fill="none" height="18" style="width:18px;height:18px;min-width:18px;flex-shrink:0;vertical-align:-3px;margin-right:8px;" viewBox="0 0 100 100" width="18" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/></svg><b>Loreborn · loreborn.xyz</b> / Visual worlds &amp; narrative brand films.</div>
+    <div class="footer-copy"><svg aria-hidden="true" class="brand-mark" fill="none" height="18" style="width:18px;height:18px;min-width:18px;flex-shrink:0;vertical-align:-3px;margin-right:8px;" viewBox="0 0 100 100" width="18" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M26 8H74L92 26V74L74 92H26L8 74V26L26 8ZM25 65V56C25 44.9543 33.9543 36 45 36H76V65H25Z" fill="currentColor" fill-rule="evenodd"/></svg><b>Loreborn · loreborn.xyz</b> / I give your product a genre.</div>
     <ul aria-label="Contact and social links" class="footer-links">
       <li><a href="https://calendly.com/hello-loreborn/30min" rel="noopener noreferrer" target="_blank">Book a call</a></li>
       <li><a href="mailto:hello@loreborn.xyz">Email</a></li>
@@ -163,12 +148,15 @@
   </div>
 </footer>
 
-<audio id="bgm" loop preload="none" src="sound/bgmusic.m4a"></audio>
+<audio id="bgm" loop preload="none" src="sound/bgmusic.mp3"></audio>
+<button aria-label="Back to top" class="back-top" id="backToTop" type="button">Top</button>
 <button aria-label="Toggle background music" aria-pressed="false" class="sound" id="soundBtn" type="button">
   <span aria-hidden="true" class="eq"><i></i><i></i><i></i><i></i></span>
   <span id="soundLabel">Sound off</span>
 </button>
 
-<script src="site.js?v=46c71b8"></script>
+<script src="js/smooth.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="site.js"></script>
 </body>
 </html>

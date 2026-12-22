@@ -1,30 +1,31 @@
 (function() {
-  /* ===== PRICING — EDIT PRICES HERE ONLY ===== */
-  /* worldBuild, moodPiece, narrativeFilm, customFrom, depositPercent */
+  /* ===== PRICING: EDIT PRICES HERE ONLY =====
+     Every page reads from this list: services, booking form, invoice and payment.
+     Keep them in steps of 100, because the 50% deposit is paid in $50 units on Selar. */
   const PRICING = {
-    worldBuild: 400,
-    moodPiece: 600,
-    narrativeFilm: 1500,
-    customFrom: 2500,
+    genreDesign: 300,
+    genreTeaser: 600,
+    brandFilm: 1800,
+    customFrom: 3000,
     depositPercent: 50
   };
   /* ===== END PRICING ===== */
 
   const syncStaticPricing = () => {
-    const prices = {
-      'price-world-build': PRICING.worldBuild,
-      'price-mood-piece': PRICING.moodPiece,
-      'price-narrative-film': PRICING.narrativeFilm,
-      'price-custom-from': PRICING.customFrom,
-      'deposit-percent': PRICING.depositPercent
-    };
-    Object.entries(prices).forEach(([id, value]) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = value;
+    const money = (n) => Number(n).toLocaleString('en-US');
+    const plans = { 'genre-design': 'genreDesign', 'genre-teaser': 'genreTeaser', 'brand-film': 'brandFilm' };
+    $$('[data-price-of]').forEach((el) => { el.textContent = money(PRICING[el.dataset.priceOf]); });
+    Object.entries(plans).forEach(([preset, key]) => {
+      $$(`[data-preset="${preset}"]`).forEach((el) => { el.dataset.price = `$${money(PRICING[key])}`; });
     });
-    $$('[data-preset="world-build"]').forEach((el) => el.dataset.price = `$${PRICING.worldBuild}`);
-    $$('[data-preset="mood-piece"]').forEach((el) => el.dataset.price = `$${PRICING.moodPiece}`);
-    $$('[data-preset="narrative-brand-film"]').forEach((el) => el.dataset.price = `$${PRICING.narrativeFilm}`);
+    const guide = $('#payTierGuide');
+    if (guide) {
+      const names = { genreDesign: 'Genre Design', genreTeaser: 'Genre Teaser', brandFilm: 'Brand Film' };
+      guide.innerHTML = Object.keys(names).map((k) => {
+        const due = PRICING[k] * PRICING.depositPercent / 100;
+        return `<span>${names[k]}: $${money(due)} (${Math.ceil(due / 50)}×)</span>`;
+      }).join('<span>·</span>');
+    }
   };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
@@ -168,574 +169,50 @@
     kickGlobalParallax();
   }
 
-  /* 3. 2.5D Multi-Plane Parallax Hero (12 Shrine Layers) & Atmospheric Dust Motes (#heroSpores) */
-  const hero = $('#hero');
-  const heroStage = $('#heroStage');
-  const sporesCanvas = $('#heroSpores');
-  if (hero) {
-    const BASE_HERO_SCALE = 1.035;
-
-    const heroLayers = [...hero.querySelectorAll('.hero-layer')].map((el) => ({
-      el,
-      depth: parseFloat(el.dataset.depth || '0') || 0,
-      isPng: !el.classList.contains('hero-layer-base'), // transparent cutout layers (base is the only opaque layer)
-      alpha: null,
-      centroid: { u: 0.5, v: 0.5 },
-      x: 0,
-      y: 0,
-      glow: 0,
-      writtenGlow: -1
-    }));
-
-    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-
-    // Normalized parallax targets & smoothed lerp state (factor 0.07)
-    let targetPx = 0;
-    let targetPy = 0;
-    let curPx = 0;
-    let curPy = 0;
-
-    let targetTx = 0;
-    let targetTy = 0;
-    let curTx = 0;
-    let curTy = 0;
-
-    let targetScroll = 0;
-    let curScroll = 0;
-
-    // Subtle cursor wake & hover-illumination coordinates (0..1 across hero)
-    let glowTargetX = 0.5;
-    let glowTargetY = 0.68;
-    let glowCurX = 0.5;
-    let glowCurY = 0.68;
-    let prevGlowX = 0.5;
-    let prevGlowY = 0.68;
-    let velX = 0;
-    let velY = 0;
-    let pointerInside = false;
-    let selectedLayer = null;
-
-    let parallaxRaf = null;
-    let heroVisible = true;
-
-    const applyHeroLayerTransforms = () => {
-      const stageEl = heroStage || hero;
-      const rect = stageEl.getBoundingClientRect();
-      const vw = Math.max(1, rect.width);
-      const vh = Math.max(1, rect.height);
-      const maxSafeX = vw * 0.015;
-      const maxSafeY = vh * 0.015;
-
-      const normX = clamp(curPx + curTx * 0.45, -0.5, 0.5);
-      const normY = clamp(curPy + curTy * 0.45, -0.5, 0.5);
-      const scroll = clamp(curScroll, 0, 1);
-
-      let settled = true;
-      for (let i = 0; i < heroLayers.length; i++) {
-        const layer = heroLayers[i];
-        const { el, depth } = layer;
-        if (reducedMotion) {
-          el.style.transform = `translate3d(0px, 0px, 0) scale(${BASE_HERO_SCALE})`;
-          if (layer.isPng && layer.writtenGlow !== 0) {
-            layer.glow = 0;
-            layer.writtenGlow = 0;
-            el.style.setProperty('--glow', '0');
-          }
-          continue;
-        }
-        const rawX = -normX * depth * Math.min(240, vw * 0.16);
-        const rawY = -normY * depth * Math.min(130, vh * 0.14) + scroll * depth * 80;
-        const x = clamp(rawX, -maxSafeX, maxSafeX);
-        const y = clamp(rawY, -maxSafeY, maxSafeY);
-        const isSelected = layer.isPng && selectedLayer === el;
-        layer.x = x;
-        layer.y = y;
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${BASE_HERO_SCALE})`;
-
-        if (layer.isPng) {
-          let targetGlow = 0;
-          if (pointerInside) {
-            if (isSelected) {
-              targetGlow = 1;
-            } else {
-              const stageW = Math.max(1, stageEl.offsetWidth || vw);
-              const stageH = Math.max(1, stageEl.offsetHeight || vh);
-              const cx = (el.offsetLeft + layer.centroid.u * el.offsetWidth) / stageW;
-              const cy = (el.offsetTop + layer.centroid.v * el.offsetHeight) / stageH;
-              const dist = Math.hypot((glowCurX - cx) * 1.45, glowCurY - cy);
-              const radius = 0.24;
-              if (dist < radius) {
-                const proximity = 1 - dist / radius;
-                targetGlow = proximity * proximity * 0.78;
-              }
-            }
-          }
-          layer.glow += (targetGlow - layer.glow) * 0.14;
-          if (Math.abs(targetGlow - layer.glow) > 0.004) settled = false;
-          else if (targetGlow === 0 && layer.glow < 0.004) layer.glow = 0;
-
-          if (Math.abs(layer.glow - layer.writtenGlow) >= 0.008 || (targetGlow === 0 && layer.glow === 0 && layer.writtenGlow !== 0)) {
-            layer.writtenGlow = layer.glow;
-            el.style.setProperty('--glow', layer.glow.toFixed(3));
-          }
-        }
-      }
-      return settled;
-    };
-
-    const updateScrollTarget = () => {
-      const heroH = Math.max(1, hero.offsetHeight || window.innerHeight || 900);
-      targetScroll = clamp(window.scrollY / heroH, 0, 1);
-    };
-
-    const runParallaxFrame = () => {
-      parallaxRaf = null;
-      if (reducedMotion || !heroVisible || document.hidden) return;
-
-      const LERP = 0.07;
-      curPx += (targetPx - curPx) * LERP;
-      curPy += (targetPy - curPy) * LERP;
-      curTx += (targetTx - curTx) * LERP;
-      curTy += (targetTy - curTy) * LERP;
-      curScroll += (targetScroll - curScroll) * LERP;
-
-      glowCurX += (glowTargetX - glowCurX) * 0.09;
-      glowCurY += (glowTargetY - glowCurY) * 0.09;
-      velX = (glowCurX - prevGlowX) * 60;
-      velY = (glowCurY - prevGlowY) * 60;
-      prevGlowX = glowCurX;
-      prevGlowY = glowCurY;
-
-      const layersSettled = applyHeroLayerTransforms();
-
-      const settled =
-        Math.abs(targetPx - curPx) < 0.0005 &&
-        Math.abs(targetPy - curPy) < 0.0005 &&
-        Math.abs(targetTx - curTx) < 0.0005 &&
-        Math.abs(targetTy - curTy) < 0.0005 &&
-        Math.abs(targetScroll - curScroll) < 0.0005 &&
-        Math.abs(glowTargetX - glowCurX) < 0.0005 &&
-        Math.abs(glowTargetY - glowCurY) < 0.0005 &&
-        layersSettled;
-
-      if (!settled) {
-        parallaxRaf = requestAnimationFrame(runParallaxFrame);
-      }
-    };
-
-    const kickParallax = () => {
-      if (reducedMotion || !heroVisible || document.hidden || parallaxRaf) return;
-      parallaxRaf = requestAnimationFrame(runParallaxFrame);
-    };
-
-    updateScrollTarget();
-    curScroll = targetScroll;
-    applyHeroLayerTransforms();
-
-    if (!reducedMotion) {
-      if (isFinePointer) {
-        const alphaCanvases = heroLayers.filter((layer) => layer.isPng);
-        alphaCanvases.forEach((layer) => {
-          const cacheAlphaRaw = () => {
-            if (!layer.el.naturalWidth || !layer.el.naturalHeight) return;
-            const canvas = document.createElement('canvas');
-            const ratio = Math.min(1, 512 / Math.max(layer.el.naturalWidth, layer.el.naturalHeight));
-            canvas.width = Math.max(1, Math.round(layer.el.naturalWidth * ratio));
-            canvas.height = Math.max(1, Math.round(layer.el.naturalHeight * ratio));
-            const context = canvas.getContext('2d', { willReadFrequently: true });
-            if (!context) return;
-            context.drawImage(layer.el, 0, 0, canvas.width, canvas.height);
-            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-            let sumX = 0;
-            let sumY = 0;
-            let count = 0;
-            for (let py = 0; py < canvas.height; py += 2) {
-              for (let px = 0; px < canvas.width; px += 2) {
-                if (pixels[(py * canvas.width + px) * 4 + 3] > 24) {
-                  sumX += px;
-                  sumY += py;
-                  count++;
-                }
-              }
-            }
-            if (count > 0) {
-              layer.centroid = {
-                u: sumX / count / canvas.width,
-                v: sumY / count / canvas.height
-              };
-            }
-            layer.alpha = {
-              pixels,
-              width: canvas.width,
-              height: canvas.height
-            };
-          };
-          // Pixel-alpha hover-select needs canvas pixel access, which browsers block for
-          // images opened straight from disk (file://). Fail quietly there; it works once hosted.
-          const layerName = ((layer.el.className.match(/hero-layer-(\w+)/g) || []).map((c) => c.replace('hero-layer-', '')).find((c) => c !== 'full' && c !== 'cutout')) || '';
-          const useMask = () => {
-            const m = window.HERO_MASKS && window.HERO_MASKS[layerName];
-            if (!m) { layer.alpha = null; return; }
-            const bin = atob(m.d);
-            const px = new Uint8ClampedArray(m.w * m.h * 4);
-            for (let i = 0; i < m.w * m.h; i++) {
-              if ((bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1) px[i * 4 + 3] = 255;
-            }
-            layer.centroid = { u: m.u, v: m.v };
-            layer.alpha = { pixels: px, width: m.w, height: m.h };
-          };
-          let maskScript = null;
-          const loadMasks = () => {
-            if (window.HERO_MASKS) { useMask(); return; }
-            if (!maskScript) {
-              maskScript = document.createElement('script');
-              maskScript.src = 'hero-masks.js';
-              document.head.appendChild(maskScript);
-            }
-            maskScript.addEventListener('load', useMask, { once: true });
-          };
-          // Pixel reads are blocked on file:// - fall back to the pre-built masks so every layer still lights up on hover.
-          const cacheAlpha = () => { try { cacheAlphaRaw(); } catch (e) { loadMasks(); } };
-          if (layer.el.complete) cacheAlpha();
-          else layer.el.addEventListener('load', cacheAlpha, { once: true });
-        });
-
-        // Uniform pixel-alpha hit testing across all 11 PNG layers (all use object-fit: fill)
-        const hitLayerAt = (clientX, clientY) => {
-          for (let i = heroLayers.length - 1; i >= 0; i--) {
-            const layer = heroLayers[i];
-            const el = layer.el;
-            if (!layer.isPng || !layer.alpha || !el.naturalWidth) continue;
-
-            const r = el.getBoundingClientRect();
-            const boxW = r.width;
-            const boxH = r.height;
-            if (!boxW || !boxH) continue;
-
-            const localX = clientX - r.left;
-            const localY = clientY - r.top;
-            if (localX < 0 || localY < 0 || localX >= boxW || localY >= boxH) continue;
-
-            const pixelX = clamp(Math.floor((localX / boxW) * layer.alpha.width), 0, layer.alpha.width - 1);
-            const pixelY = clamp(Math.floor((localY / boxH) * layer.alpha.height), 0, layer.alpha.height - 1);
-            const alpha = layer.alpha.pixels[(pixelY * layer.alpha.width + pixelX) * 4 + 3];
-            if (alpha > 24) return el;
-          }
-          return null;
-        };
-
-        hero.addEventListener('pointermove', (event) => {
-          const rect = (heroStage || hero).getBoundingClientRect();
-          const xNorm = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-          const yNorm = clamp((event.clientY - rect.top) / Math.max(1, rect.height), 0, 1);
-          targetPx = xNorm - 0.5;
-          targetPy = yNorm - 0.5;
-          glowTargetX = xNorm;
-          glowTargetY = yNorm;
-          pointerInside = true;
-          const nextLayer = hitLayerAt(event.clientX, event.clientY);
-          if (selectedLayer !== nextLayer) selectedLayer = nextLayer;
-          kickParallax();
-        }, { passive: true });
-
-        hero.addEventListener('pointerleave', () => {
-          pointerInside = false;
-          targetPx = 0;
-          targetPy = 0;
-          glowTargetX = 0.5;
-          glowTargetY = 0.68;
-          selectedLayer = null;
-          kickParallax();
-        });
-      }
-
-      window.addEventListener('scroll', () => {
-        updateScrollTarget();
-        kickParallax();
-      }, { passive: true });
-
-      let orientationAttached = false;
-      const onDeviceOrientation = (e) => {
-        if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
-        targetTx = clamp(e.gamma / 35, -1, 1) * 0.5;
-        targetTy = clamp((e.beta - 45) / 35, -1, 1) * 0.5;
-        kickParallax();
-      };
-      const attachOrientation = () => {
-        if (orientationAttached) return;
-        orientationAttached = true;
-        window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
-      };
-
-      if (typeof DeviceOrientationEvent !== 'undefined') {
-        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-          const requestIosMotion = () => {
-            DeviceOrientationEvent.requestPermission()
-              .then((state) => {
-                if (state === 'granted') attachOrientation();
-              })
-              .catch(() => {});
-          };
-          window.addEventListener('pointerdown', requestIosMotion, { once: true, passive: true });
-        } else {
-          attachOrientation();
-        }
-      }
-    }
-
-    // Atmospheric dust motes above the 12 shrine layers
-    if (sporesCanvas && !reducedMotion) {
-      const ctx = sporesCanvas.getContext('2d');
-      let width = 0;
-      let height = 0;
-      let sporesRaf = null;
-      let sporesTimer = null;
-
-      const palette = [
-        '244, 243, 240',
-        '224, 224, 228',
-        '205, 205, 210',
-        '244, 243, 240'
-      ];
-
-      const sprites = palette.map((rgb) => {
-        const c = document.createElement('canvas');
-        c.width = 32;
-        c.height = 32;
-        const sctx = c.getContext('2d');
-        if (sctx) {
-          const g = sctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-          g.addColorStop(0, `rgba(${rgb}, 1)`);
-          g.addColorStop(0.45, `rgba(${rgb}, 0.4)`);
-          g.addColorStop(1, `rgba(${rgb}, 0)`);
-          sctx.fillStyle = g;
-          sctx.fillRect(0, 0, 32, 32);
-        }
-        return c;
-      });
-
-      const beamSprite = document.createElement('canvas');
-      beamSprite.width = 128;
-      beamSprite.height = 128;
-      const bctx = beamSprite.getContext('2d');
-      if (bctx) {
-        const bg = bctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-        bg.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
-        bg.addColorStop(0.5, 'rgba(244, 243, 240, 0.02)');
-        bg.addColorStop(1, 'rgba(7, 7, 8, 0)');
-        bctx.fillStyle = bg;
-        bctx.fillRect(0, 0, 128, 128);
-      }
-
-      const sporeCount = window.innerWidth < 768 ? 20 : 32;
-      const spores = [];
-
-      // Anchor dust motes softly around the stone lantern, temple, and torii gate
-      const spawnSporeX = () => {
-        const lanternAnchors = [0.19, 0.42, 0.63, 0.48];
-        const anchor = lanternAnchors[Math.floor(Math.random() * lanternAnchors.length)];
-        return clamp(anchor + (Math.random() - 0.5) * 0.28, 0.04, 0.96);
-      };
-
-      const createSpore = (randomY = true) => ({
-        x: spawnSporeX(),
-        y: randomY ? 0.18 + Math.random() * 0.78 : 0.90 + Math.random() * 0.08,
-        vx: (Math.random() - 0.5) * 0.00016,
-        vy: -(0.00018 + Math.random() * 0.00034),
-        r: 0.9 + Math.random() * 1.85,
-        alpha: 0.18 + Math.random() * 0.44,
-        phase: Math.random() * Math.PI * 2,
-        drift: 0.28 + Math.random() * 0.72,
-        spriteIdx: Math.floor(Math.random() * sprites.length)
-      });
-
-      for (let i = 0; i < sporeCount; i++) {
-        spores.push(createSpore(true));
-      }
-
-      const resizeCanvas = () => {
-        const rect = hero.getBoundingClientRect();
-        width = Math.max(1, Math.floor(rect.width));
-        height = Math.max(1, Math.floor(rect.height));
-        sporesCanvas.width = width;
-        sporesCanvas.height = height;
-        if (ctx) ctx.setTransform(1, 0, 0, 1, 0, 0);
-      };
-
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas, { passive: true });
-
-      const scheduleSpores = () => {
-        if (reducedMotion || !heroVisible || document.hidden || sporesRaf || sporesTimer) return;
-        const moving = pointerInside && (Math.abs(glowTargetX - glowCurX) > 0.003 || Math.abs(glowTargetY - glowCurY) > 0.003);
-        if (moving) {
-          sporesRaf = requestAnimationFrame(drawSporesFrame);
-        } else {
-          sporesTimer = setTimeout(() => {
-            sporesTimer = null;
-            if (!reducedMotion && heroVisible && !document.hidden && !sporesRaf) {
-              sporesRaf = requestAnimationFrame(drawSporesFrame);
-            }
-          }, 64);
-        }
-      };
-
-      const drawSporesFrame = (time) => {
-        sporesRaf = null;
-        if (!ctx) return;
-
-        ctx.clearRect(0, 0, width, height);
-
-        const ptrPxX = glowCurX * width;
-        const ptrPxY = glowCurY * height;
-        const interactRadius = Math.min(width, height) * 0.26;
-
-        if (pointerInside) {
-          const beamSize = interactRadius * 2.2;
-          ctx.drawImage(beamSprite, ptrPxX - beamSize * 0.5, ptrPxY - beamSize * 0.5, beamSize, beamSize);
-        }
-
-        for (let i = 0; i < spores.length; i++) {
-          const s = spores[i];
-          const sway = Math.sin(time * 0.00095 * s.drift + s.phase) * 0.00012;
-          s.x += s.vx + sway;
-          s.y += s.vy;
-
-          if (pointerInside) {
-            const sx = s.x * width;
-            const sy = s.y * height;
-            const dx = sx - ptrPxX;
-            const dy = sy - ptrPxY;
-            const dist = Math.hypot(dx, dy);
-            if (dist > 1 && dist < interactRadius) {
-              const force = (1 - dist / interactRadius) * 0.00068;
-              s.x += (dx / dist) * force + velX * 0.00024;
-              s.y += (dy / dist) * force + velY * 0.00024;
-            }
-          }
-
-          if (s.y < 0.08 || s.x < -0.05 || s.x > 1.05) {
-            spores[i] = createSpore(false);
-            continue;
-          }
-
-          const px = s.x * width;
-          const py = s.y * height;
-          const fadeTop = clamp((s.y - 0.08) / 0.18, 0, 1);
-          const fadeBottom = clamp((0.99 - s.y) / 0.08, 0, 1);
-          let glowBoost = 1;
-          if (pointerInside) {
-            const dist = Math.hypot(px - ptrPxX, py - ptrPxY);
-            if (dist < interactRadius) {
-              glowBoost = 1 + (1 - dist / interactRadius) * 1.35;
-            }
-          }
-
-          const finalAlpha = Math.min(0.92, s.alpha * fadeTop * fadeBottom * glowBoost);
-          if (finalAlpha <= 0.01) continue;
-
-          const size = s.r * (5.0 + glowBoost * 1.6);
-          ctx.globalAlpha = finalAlpha;
-          ctx.drawImage(sprites[s.spriteIdx], px - size * 0.5, py - size * 0.5, size, size);
-        }
-        ctx.globalAlpha = 1;
-
-        scheduleSpores();
-      };
-
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => {
-          heroVisible = entry.isIntersecting;
-          if (heroVisible) {
-            scheduleSpores();
-            kickParallax();
-          }
-        }).observe(hero);
-      }
-
-      sporesRaf = requestAnimationFrame(drawSporesFrame);
-    }
-  }
-
-  /* 4. 6-Frame Orbital World Showcase */
+  /* 4. Rotating carousel. The pictures are listed in js/work.js */
   const orbitStage = $('#orbitStage');
-  if (orbitStage) {
-    const orbitFrames = [
-      { tag: 'I · Character',   w: 330, h: 232, img: 'img/hero-base.webp',   pos: '72% 72%', filter: 'contrast(1.08) brightness(0.88)' },
-      { tag: 'II · Key Art',    w: 235, h: 310, img: 'img/hero-temple.webp', pos: '36% 42%', filter: 'saturate(1.08) contrast(1.06) brightness(0.92)' },
-      { tag: 'III · Narrative Film',w: 300, h: 215, img: 'img/hero-bridge.webp', pos: '58% 72%', filter: 'contrast(1.1) brightness(0.9)' },
-      { tag: 'IV · AI Film',    w: 240, h: 318, img: 'img/hero-forest.webp', pos: '82% 48%', filter: 'saturate(1.12) contrast(1.05) brightness(0.92)' },
-      { tag: 'V · Lore Bible',  w: 320, h: 224, img: 'img/hero-gate.webp',   pos: '50% 48%', filter: 'contrast(1.06) brightness(0.88)' },
-      { tag: 'VI · Brand World',w: 305, h: 218, img: 'img/hero-base.webp',   pos: '42% 52%', filter: 'saturate(0.95) contrast(1.08) brightness(0.88)' }
-    ];
-
-    const nodes = orbitFrames.map((item) => {
-      const el = document.createElement('div');
+  if (orbitStage && window.LOREBORN) {
+    const nodes = window.LOREBORN.carousel.map((f) => {
+      const el = document.createElement('div'), w = f.wide ? 272 : 180, h = f.wide ? 182 : 238;
       el.className = 'orbit-item';
-      el.style.width = item.w + 'px';
-      el.style.height = item.h + 'px';
-      const mobileImg = item.img.replace('img/', 'img/mobile/');
-      el.innerHTML = `<div class="orbit-item-art" style="background:#0E0E10;"><picture><source media="(max-width: 768px)" srcset="${mobileImg}"/><img alt="" decoding="async" loading="lazy" src="${item.img}" style="width:100%;height:100%;object-fit:cover;object-position:${item.pos};filter:${item.filter};display:block;"/></picture><span class="orbit-item-tag">${item.tag}</span></div>`;
+      el.style.width = w + 'px';
+      el.style.height = h + 'px';
+      el.innerHTML = `<img alt="" decoding="async" loading="lazy" src="${f.image}" style="object-position:${f.focus || '50% 50%'}"/><span class="orbit-item-tag">${f.tag}</span>`;
       orbitStage.appendChild(el);
-      return { el, w: item.w, h: item.h };
+      return { el, w, h, z: 0 };
     });
-
-    let angleOffset = 0;
-    let speed = 0.0022;
-    let targetSpeed = 0.0022;
-    let orbitVisible = !('IntersectionObserver' in window);
-    let orbitRaf = null;
-
-    orbitStage.addEventListener('pointerenter', () => { targetSpeed = 0.0006; });
-    orbitStage.addEventListener('pointerleave', () => { targetSpeed = 0.0022; });
-
-    function renderOrbit() {
-      orbitRaf = null;
-      const rect = orbitStage.getBoundingClientRect();
-      const isMobile = rect.width < 820;
-      const rx = isMobile ? rect.width * 0.42 : Math.min(rect.width * 0.37, 450);
-      const ry = isMobile ? rect.height * 0.36 : Math.min(rect.height * 0.32, 260);
-      const mobileScale = isMobile ? 0.36 : 1;
-
-      speed += (targetSpeed - speed) * 0.06;
-      angleOffset += speed;
-
-      const count = nodes.length;
-      for (let i = 0; i < count; i++) {
-        const theta = angleOffset + (i / count) * Math.PI * 2;
-        const cos = Math.cos(theta);
-        const sin = Math.sin(theta);
-
-        const exp = 2 / 3.2;
-        const x = Math.sign(cos) * Math.pow(Math.abs(cos), exp) * rx;
-        const y = Math.sign(sin) * Math.pow(Math.abs(sin), exp) * ry;
-
-        const depth = (1 - cos) * 0.5;
-        const scale = (0.78 + depth * 0.26) * mobileScale;
-        const opacity = 0.45 + depth * 0.55;
-        const z = depth > 0.52 ? 4 : 2;
-
-        const n = nodes[i];
-        n.el.style.zIndex = z;
-        n.el.style.opacity = opacity.toFixed(2);
-        n.el.style.transform = `translate3d(${(x - n.w / 2).toFixed(1)}px, ${(y - n.h / 2).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      }
-
-      if (orbitVisible && !document.hidden) {
-        orbitRaf = requestAnimationFrame(renderOrbit);
-      }
+    const center = orbitStage.querySelector('.orbit-center');
+    let angle = 0.4, speed = 0.13, wanted = 0.13, last = 0, visible = false, raf = null;
+    let box = orbitStage.getBoundingClientRect(), mx = 0, my = 0, tx = 0, ty = 0;
+    new ResizeObserver(() => { box = orbitStage.getBoundingClientRect(); if (reducedMotion) draw(0); }).observe(orbitStage);
+    if (isFinePointer && !reducedMotion) {
+      orbitStage.addEventListener('pointerenter', () => { wanted = 0.04; });
+      orbitStage.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+      orbitStage.addEventListener('pointerleave', () => { wanted = 0.13; tx = ty = 0; });
     }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        orbitVisible = entry.isIntersecting;
-        if (orbitVisible && !orbitRaf) {
-          orbitRaf = requestAnimationFrame(renderOrbit);
-        }
-      }).observe(orbitStage);
+    function draw(ms) {
+      raf = null;
+      const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms;
+      const small = box.width < 720, ease = 1 - Math.exp(-dt * 4);
+      const rx = small ? box.width * 0.42 : box.width / 2 - 156, ry = small ? box.height * 0.39 : Math.max(150, box.height / 2 - 150), size = small ? 0.5 : 1;
+      speed += (wanted - speed) * ease; mx += (tx - mx) * ease; my += (ty - my) * ease;
+      if (!reducedMotion) angle += speed * dt;
+      nodes.forEach((n, i) => {
+        const t = angle + (i / nodes.length) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
+        const x = Math.sign(c) * Math.pow(Math.abs(c), 0.625) * rx, y = Math.sign(sn) * Math.pow(Math.abs(sn), 0.625) * ry;
+        const near = (1 - c) * 0.5, sc = (0.8 + near * 0.22) * size, push = 14 + near * 26;
+        const z = near > 0.52 ? 4 : 2;
+        if (z !== n.z) { n.z = z; n.el.style.zIndex = z; }
+        n.el.style.opacity = (0.5 + near * 0.5).toFixed(3);
+        n.el.style.transform = `translate3d(${(x - n.w / 2 - mx * push).toFixed(2)}px,${(y - n.h / 2 - my * push).toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+      });
+      if (center) center.style.transform = `translate3d(${(mx * 12).toFixed(2)}px,${(my * 10).toFixed(2)}px,0)`;
+      if (visible && !document.hidden && !reducedMotion) raf = requestAnimationFrame(draw);
     }
-
-    orbitRaf = requestAnimationFrame(renderOrbit);
+    const wake = () => { if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(orbitStage);
+    document.addEventListener('visibilitychange', wake);
+    draw(performance.now());
   }
 
   /* 5. Work Filter Tabs */
@@ -809,7 +286,7 @@
 
       const fd = new FormData(form);
       const leadData = {
-        plan: (fd.get('plan') || 'narrative-brand-film').toString().trim().toLowerCase(),
+        plan: (fd.get('plan') || 'brand-film').toString().trim().toLowerCase(),
         title: (fd.get('title') || '').toString().trim(),
         price: (fd.get('price') || '').toString().trim(),
         timeline: (fd.get('timeline') || '').toString().trim(),
@@ -838,8 +315,8 @@
         `Deliverables: ${leadData.desc || 'Per selected package'}`,
         `Name: ${leadData.name}`,
         `Email: ${leadData.email}`,
-        `Studio / Brand / Game: ${leadData.brand}`,
-        `Target release window: ${leadData.launch_date || 'Flexible'}`,
+        `Brand and product: ${leadData.brand}`,
+        `Launch date: ${leadData.launch_date || 'Flexible'}`,
         `Creative brief: ${leadData.goal || 'Not specified'}`,
         '',
         `Prepared invoice: ${invoiceAbsUrl}`
@@ -859,7 +336,7 @@
     });
   }
 
-  /* 6b. Custom World & Scope Quotation Modal (Card 04 on offers.html) */
+  /* 6b. Custom Scope Quotation Modal (Card 04 on offers.html) */
   const quoteModal = $('#quoteModal');
   if (quoteModal) {
     const quoteForm = $('#quoteForm');
@@ -902,7 +379,7 @@
 
       const subject = `Custom Quote Request — ${qType} — ${qName}`;
       compiledBriefText = [
-        'CUSTOM WORLD & SCOPE QUOTE REQUEST',
+        'CUSTOM QUOTE REQUEST',
         '',
         `Name: ${qName}`,
         `Email: ${qEmail}`,
@@ -956,7 +433,7 @@
     });
   }
 
-  /* 7. Chromatic Pointer-Tracked Rim Light (matches attached site_eb6bf5e2.js interactivity) */
+  /* 7. Edge light that follows the mouse */
   if (isFinePointer && !reducedMotion) {
     const rimTargets = $$('.nav, .card, .step-card, .acc-row, .cta-panel, .testimonial-card, .faq-item, .about-card, .contact-panel, .addon-box, .pay-card, .kpi > div');
     let ptrX = -9999, ptrY = -9999, curX = -9999, curY = -9999, active = false, rimRaf = null;
@@ -1010,115 +487,6 @@
       }
       rimTargets.forEach((el) => el.style.setProperty('--rim-o', '0'));
     });
-  }
-
-  /* 8. Testimonial Carousel */
-  const testimonialTrack = $('#testimonialTrack');
-  if (testimonialTrack) {
-    const testimonials = [...testimonialTrack.querySelectorAll('.testimonial-card')];
-    const firstTestimonial = testimonials[0];
-    const carousel = testimonialTrack.closest('.testimonials-carousel');
-    const testimonialGap = parseFloat(getComputedStyle(testimonialTrack).columnGap) || 0;
-    const testimonialStep = () => firstTestimonial.getBoundingClientRect().width + testimonialGap;
-    const firstCenteredIndex = 0;
-    const lastCenteredIndex = Math.max(0, testimonials.length - 1);
-    let centeredIndex = testimonials.length > 2 ? 1 : 0;
-    let isCarouselVisible = !('IntersectionObserver' in window);
-    let autoplayTimer;
-    let centeredUpdateFrame;
-
-    const updateCenteredTestimonial = () => {
-      const trackBounds = testimonialTrack.getBoundingClientRect();
-      const trackCenter = trackBounds.left + testimonialTrack.clientWidth / 2;
-      let closestIndex = 0;
-      let closestDistance = Infinity;
-
-      testimonials.forEach((card, index) => {
-        const bounds = card.getBoundingClientRect();
-        const distance = Math.abs(bounds.left + bounds.width / 2 - trackCenter);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = index;
-        }
-      });
-
-      testimonials.forEach((card, index) => {
-        card.classList.toggle('is-centered', index === closestIndex);
-      });
-      centeredIndex = closestIndex;
-      testimonialTrack.classList.add('is-enhanced');
-    };
-
-    const centerOffsetFor = (idx) => {
-      const card = testimonials[idx];
-      if (!card) return 0;
-      return Math.max(0, card.offsetLeft + card.offsetWidth * 0.5 - testimonialTrack.clientWidth * 0.5);
-    };
-
-    const scrollTestimonials = (direction) => {
-      if (!firstTestimonial) return;
-      centeredIndex += direction;
-      if (centeredIndex > lastCenteredIndex) centeredIndex = firstCenteredIndex;
-      if (centeredIndex < firstCenteredIndex) centeredIndex = lastCenteredIndex;
-      testimonialTrack.scrollTo({
-        left: centerOffsetFor(centeredIndex),
-        behavior: reducedMotion ? 'auto' : 'smooth'
-      });
-    };
-
-    const pauseAutoplay = () => {
-      window.clearInterval(autoplayTimer);
-      autoplayTimer = undefined;
-    };
-    const resumeAutoplay = () => {
-      if (reducedMotion || document.hidden || !isCarouselVisible || autoplayTimer !== undefined) return;
-      autoplayTimer = window.setInterval(() => scrollTestimonials(1), 5000);
-    };
-
-    $('#testimonialPrev')?.addEventListener('click', () => scrollTestimonials(-1));
-    $('#testimonialNext')?.addEventListener('click', () => scrollTestimonials(1));
-    testimonials.forEach((card, index) => {
-      card.addEventListener('click', () => {
-        if (index !== centeredIndex) {
-          centeredIndex = index;
-          testimonialTrack.scrollTo({
-            left: centerOffsetFor(centeredIndex),
-            behavior: reducedMotion ? 'auto' : 'smooth'
-          });
-        }
-      });
-    });
-    testimonialTrack.addEventListener('scroll', () => {
-      if (centeredUpdateFrame !== undefined) return;
-      centeredUpdateFrame = window.requestAnimationFrame(() => {
-        centeredUpdateFrame = undefined;
-        updateCenteredTestimonial();
-      });
-    }, { passive: true });
-    carousel?.addEventListener('mouseenter', pauseAutoplay);
-    carousel?.addEventListener('mouseleave', resumeAutoplay);
-    carousel?.addEventListener('focusin', pauseAutoplay);
-    carousel?.addEventListener('focusout', (event) => {
-      if (!carousel.contains(event.relatedTarget)) resumeAutoplay();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pauseAutoplay();
-      else resumeAutoplay();
-    });
-
-    if ('IntersectionObserver' in window && carousel) {
-      new IntersectionObserver(([entry]) => {
-        isCarouselVisible = entry.isIntersecting;
-        if (isCarouselVisible) resumeAutoplay();
-        else pauseAutoplay();
-      }).observe(carousel);
-    }
-
-    if (firstTestimonial && testimonials.length > 1) {
-      testimonialTrack.scrollLeft = centerOffsetFor(centeredIndex);
-    }
-    updateCenteredTestimonial();
-    resumeAutoplay();
   }
 
   /* 9. Background Music Toggle */
@@ -1196,57 +564,33 @@
     }
 
     const presets = {
-      'world-build': {
+      'genre-design': {
         split: PRICING.depositPercent / 100,
-        scope: '01 / World Build',
-        turnaround: '4 to 6 days',
-        items: [
-          {
-            title: '01 / World Build',
-            desc: 'Brand world brief and lore sheet, character sheets and concept frames, color and lighting guide, hand-directed style frames you approve',
-            qty: 1,
-            rate: PRICING.worldBuild
-          }
-        ]
+        scope: '01 / Genre Design',
+        turnaround: '3 to 5 days',
+        items: [{ title: '01 / Genre Design', desc: '3 to 5 finished images that put the product in its genre: key art, posters or social posts, sized for site, shop and socials, 2 rounds of changes', qty: 1, rate: PRICING.genreDesign }]
       },
-      'mood-piece': {
+      'genre-teaser': {
         split: PRICING.depositPercent / 100,
-        scope: '02 / Mood Piece',
+        scope: '02 / Genre Teaser',
         turnaround: '5 to 7 days',
-        items: [
-          {
-            title: '01 / Mood Piece',
-            desc: 'Style frames approved before production, vertical and horizontal versions, 2 revision rounds',
-            qty: 1,
-            rate: PRICING.moodPiece
-          }
-        ]
+        items: [{ title: '01 / Genre Teaser', desc: 'A 20 to 40 second film of the product in its world, style frames approved first, sound and music, wide and vertical versions, 2 rounds of changes', qty: 1, rate: PRICING.genreTeaser }]
       },
-      'narrative-brand-film': {
+      'brand-film': {
         split: PRICING.depositPercent / 100,
-        scope: '03 / Narrative Brand Film',
+        scope: '03 / Brand Film',
         turnaround: '10 to 14 days',
-        items: [
-          {
-            title: '01 / Narrative Brand Film',
-            desc: 'Brief and world scope, style frames approved before production, directed and finished with sound design, final master and vertical cutdowns, 2 structured revision rounds',
-            qty: 1,
-            rate: PRICING.narrativeFilm
-          }
-        ]
+        items: [{ title: '01 / Brand Film', desc: 'A 60 to 75 second film with a story, the world designed and approved first, edit, grade and sound design, vertical cutdowns, 2 rounds of changes', qty: 1, rate: PRICING.brandFilm }]
       }
     };
 
+    // links you have already sent keep working: older names open the matching service,
+    // and an old World Build link opens as a custom scope with its own title and price
     const planAliases = {
-      'world-build': 'world-build',
-      'mood-piece': 'mood-piece',
-      'narrative-brand-film': 'narrative-brand-film',
-      '01': 'world-build',
-      '02': 'mood-piece',
-      '03': 'narrative-brand-film',
-      'custom-world-scope': 'custom-world-scope',
-      'custom': 'custom-world-scope',
-      '04': 'custom-world-scope'
+      'genre-design': 'genre-design', 'stills': 'genre-design',
+      'genre-teaser': 'genre-teaser', 'genre-reveal': 'genre-teaser', 'mood-piece': 'genre-teaser',
+      'brand-film': 'brand-film', 'narrative-brand-film': 'brand-film',
+      'world-build': 'custom-world-scope', 'custom-world-scope': 'custom-world-scope', 'custom': 'custom-world-scope'
     };
 
     const customDrawer = $('#invCustomDrawer');
@@ -1376,11 +720,11 @@
     }
 
     function applyCustomScope({ title, desc, timeline, total }) {
-      const cleanTitle = (title || 'Custom World & Scope').trim();
+      const cleanTitle = (title || 'Custom Scope').trim();
       const rawAmount = Math.max(100, num(total) || PRICING.customFrom);
       const roundedAmount = Math.round(rawAmount / 100) * 100 || PRICING.customFrom;
       const cleanTimeline = (timeline || '14–21 days · 2 revision rounds').trim();
-      const cleanDesc = (desc || 'Custom visual world deliverables + commercial license').trim();
+      const cleanDesc = (desc || 'Custom deliverables agreed on a call, with commercial rights').trim();
 
       depositRatio = PRICING.depositPercent / 100;
       statusPill.classList.remove('is-paid');
@@ -1403,8 +747,8 @@
       if (key === 'custom-world-scope') {
         toggleCustomDrawer(true);
         applyCustomScope({
-          title: customTitleIn?.value || 'Custom World & Scope',
-          desc: customDescIn?.value || 'Full Character & Lore Bible, Extended Film (90s+), Multi-Spot Cutdowns + commercial rights',
+          title: customTitleIn?.value || 'Custom Scope',
+          desc: customDescIn?.value || 'Campaign scope, several films or a full world, agreed on a call, with commercial rights',
           timeline: customTimelineIn?.value || '14–21 days · 2 revision rounds',
           total: customTotalIn?.value || PRICING.customFrom
         });
@@ -1485,7 +829,7 @@
       });
     }
     else {
-      applyPreset('narrative-brand-film');
+      applyPreset('brand-film');
     }
 
     if (q.get('brand')) $('#invClientBrand').textContent = q.get('brand');
@@ -1633,40 +977,6 @@
     recalc();
   }
 
-  /* 10b. Animated Counting Stats Section */
-  const statNums = $$('.stat-num[data-count-to]');
-  if (statNums.length && 'IntersectionObserver' in window) {
-    const animateStat = (el) => {
-      const target = Number(el.dataset.countTo || 0);
-      const prefix = el.dataset.prefix || '';
-      const suffix = el.dataset.suffix || '';
-      if (reducedMotion) {
-        el.textContent = `${prefix}${target}${suffix}`;
-        return;
-      }
-      const duration = 1450;
-      const start = performance.now();
-      const step = (now) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
-        if (progress < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-
-    const statsObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animateStat(entry.target);
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.3 });
-
-    statNums.forEach((el) => statsObserver.observe(el));
-  }
-
   /* 11. FAQ Accordion */
   const faqItems = $$('.faq-item');
   faqItems.forEach((item) => {
@@ -1693,21 +1003,23 @@
     siteContactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const formData = new FormData(siteContactForm);
-      const subject = (formData.get('subject') || 'New Project Inquiry — Loreborn').toString();
+      const subject = (formData.get('subject') || 'What would mine be?').toString();
       const body = [
-        'NEW PROJECT INQUIRY',
+        'WHAT WOULD MINE BE?',
         '',
         `Name: ${(formData.get('name') || '').toString().trim()}`,
         `Email: ${(formData.get('email') || '').toString().trim()}`,
-        `Studio / game / brand: ${(formData.get('product') || '').toString().trim()}`,
-        `Target release window: ${(formData.get('launch_date') || '').toString().trim() || 'Flexible'}`,
+        `Product: ${(formData.get('product') || '').toString().trim()}`,
+        `What I’d like: ${(formData.get('want') || '').toString()}`,
+        `Site or shop: ${(formData.get('link') || '').toString().trim() || 'Not given'}`,
+        `Launch date: ${(formData.get('launch_date') || '').toString().trim() || 'Flexible'}`,
         '',
-        'Project brief & creative notes:',
+        'The one thing it does better than anything else:',
         (formData.get('message') || '').toString().trim()
       ].join('\n');
       if (contactStatus) {
         contactStatus.style.color = '';
-        contactStatus.textContent = 'Email draft opened — send it from your email app to complete your inquiry.';
+        contactStatus.textContent = 'Your email app should open with this written. If it doesn’t, write to hello@loreborn.xyz.';
       }
       window.location.href = `mailto:hello@loreborn.xyz?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
@@ -1910,196 +1222,74 @@
     });
   }
 
-  /* 15. Horizontal Carousels (#work & #process on index.html) */
-  $$('[data-carousel]').forEach((section) => {
-    const track = section.querySelector('[data-carousel-track]');
-    const prevBtn = section.querySelector('[data-carousel-prev]');
-    const nextBtn = section.querySelector('[data-carousel-next]');
-    const counter = section.querySelector('[data-carousel-counter]');
-    if (!track) return;
-
-    const slides = [...track.children];
-    const total = slides.length;
-    if (!total) return;
-
-    let currentIdx = 0;
-    let scrollRaf = null;
-    let lockTimer = null;
-    let lockedIdx = null;
-
-    const updateUI = (idx) => {
-      currentIdx = Math.max(0, Math.min(total - 1, idx));
-      if (counter) {
-        counter.textContent = `${String(currentIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-      }
-      if (prevBtn) prevBtn.disabled = currentIdx <= 0;
-      if (nextBtn) nextBtn.disabled = currentIdx >= total - 1;
-    };
-
-    const getClosestIdx = () => {
-      const trackLeft = track.scrollLeft;
-      const trackStart = slides[0]?.offsetLeft || 0;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-
-      slides.forEach((slide, idx) => {
-        const dist = Math.abs((slide.offsetLeft - trackStart) - trackLeft);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-
-      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-      if (maxScroll > 0 && trackLeft >= maxScroll - 8) {
-        bestIdx = total - 1;
-      }
-      return bestIdx;
-    };
-
-    const detectClosestSlide = () => {
-      if (lockedIdx !== null) return;
-      updateUI(getClosestIdx());
-    };
-
-    const goToSlide = (targetIdx) => {
-      const safeIdx = Math.max(0, Math.min(total - 1, targetIdx));
-      const slide = slides[safeIdx];
-      if (!slide) return;
-      const trackStart = slides[0]?.offsetLeft || 0;
-      const targetLeft = Math.max(0, slide.offsetLeft - trackStart);
-      lockedIdx = safeIdx;
-      clearTimeout(lockTimer);
-      lockTimer = setTimeout(() => {
-        lockedIdx = null;
-        detectClosestSlide();
-      }, reducedMotion ? 30 : 650);
-      updateUI(safeIdx);
-      track.scrollTo({
-        left: targetLeft,
-        behavior: reducedMotion ? 'auto' : 'smooth'
-      });
-    };
-
-    const autoplayDelay = parseInt(section.dataset.autoplay || '0', 10);
-    let autoplayTimer = null;
-    let isHovered = false;
-
-    const resetAutoplay = () => {
-      clearInterval(autoplayTimer);
-      autoplayTimer = null;
-      if (!autoplayDelay || reducedMotion || total <= 1) return;
-      autoplayTimer = setInterval(() => {
-        if (isHovered || isDragging || document.hidden) return;
-        goToSlide((currentIdx + 1) % total);
-      }, autoplayDelay);
-    };
-
-    prevBtn?.addEventListener('click', () => {
-      goToSlide(currentIdx - 1);
-      resetAutoplay();
-    });
-    nextBtn?.addEventListener('click', () => {
-      goToSlide(currentIdx + 1);
-      resetAutoplay();
-    });
-
-    track.addEventListener('pointerenter', () => { isHovered = true; }, { passive: true });
-    track.addEventListener('pointerleave', () => { isHovered = false; }, { passive: true });
-
-    track.addEventListener('scroll', () => {
-      if (lockedIdx !== null || scrollRaf !== null) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = null;
-        detectClosestSlide();
-      });
-    }, { passive: true });
-
-    // Desktop click-and-drag scrolling while preserving card link clicks
-    let isDragging = false;
-    let dragMoved = false;
-    let startX = 0;
-    let startScrollLeft = 0;
-
-    track.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  /* Film player: opens the Vimeo film over the page instead of leaving it */
+  const film = $('#film');
+  if (film && film.showModal) {
+    const box = film.querySelector('.film-box');
+    const stop = () => { box.innerHTML = ''; document.documentElement.style.overflow = ''; };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-vimeo]');
+      if (!a || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
-      isDragging = true;
-      dragMoved = false;
-      lockedIdx = null;
-      clearTimeout(lockTimer);
-      startX = e.clientX;
-      startScrollLeft = track.scrollLeft;
-      track.classList.add('is-dragging');
+      box.innerHTML = `<p class="film-wait"><span>Loading the film. If it doesn’t start, <a href="${a.href}" target="_blank" rel="noopener noreferrer">open it on Vimeo</a>.</span></p><iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${a.dataset.title} film" src="https://player.vimeo.com/video/${a.dataset.vimeo}?autoplay=1&title=0&byline=0&portrait=0&dnt=1"></iframe>`;
+      const bgm = $('#bgm'); if (bgm && !bgm.paused) $('#soundBtn').click();
+      box.classList.remove('ready'); film.showModal(); document.documentElement.style.overflow = 'hidden';
     });
+    film.addEventListener('click', (e) => { if (e.target === film || e.target.closest('.film-close')) film.close(); });
+    film.addEventListener('close', stop);
+    // Vimeo says hello when its player is ready; until then the box stays dark
+    addEventListener('message', (e) => { if (e.origin === 'https://player.vimeo.com') box.classList.add('ready'); });
+  }
 
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) dragMoved = true;
-      if (dragMoved) {
-        track.scrollLeft = startScrollLeft - dx;
-      }
-    }, { passive: true });
+  /* Films that play in place, on the work page */
+  $$('[data-play]').forEach((b) => b.addEventListener('click', () => {
+    const bgm = $('#bgm'); if (bgm && !bgm.paused) $('#soundBtn').click();
+    b.parentElement.innerHTML = `<iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${b.dataset.title} film" src="https://player.vimeo.com/video/${b.dataset.play}?autoplay=1&title=0&byline=0&portrait=0&dnt=1"></iframe>`;
+  }));
 
-    const endDrag = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      track.classList.remove('is-dragging');
-      if (dragMoved) {
-        goToSlide(getClosestIdx());
-        resetAutoplay();
-      } else {
-        detectClosestSlide();
-      }
-    };
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+  /* Smooth scrolling for mouse and trackpad. Phones keep their own. */
+  if (window.Lenis && !reducedMotion && isFinePointer && !document.body.classList.contains('inv-page')) {
+    const lenis = window.__lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: true, prevent: (n) => n.closest?.('.modal, .film, .mnav, textarea') });
+    const tick = (ms) => { lenis.raf(ms); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
 
-    track.addEventListener('click', (e) => {
-      if (dragMoved) {
-        e.preventDefault();
-        e.stopPropagation();
-        dragMoved = false;
-      }
-    }, true);
-
-    updateUI(0);
-    resetAutoplay();
+  /* 16. Sections fade up as you scroll to them, one piece after another */
+  const fadeGroups = '.steps, .faq-list, .concepts, .case-row, .case-grid, .about-card, .about-rows';
+  $$(fadeGroups).forEach((group) => {
+    // the pieces fade one by one, so the box around them should not fade as well
+    if (!group.matches('.about-card')) group.removeAttribute('data-reveal');
+    const parts = group.matches('.about-card') ? [group.querySelector('.about-portrait'), ...group.querySelectorAll('.about-body > :not(.about-rows)')] : group.children;
+    [...parts].forEach((el) => el?.setAttribute('data-reveal', ''));
   });
+  $$('.orbit-stage, .after, .showcase, .contact-panel, footer .footer-inner').forEach((el) => el.setAttribute('data-reveal', ''));
 
-  /* 16. Scroll-Triggered Fade-In Reveals (IntersectionObserver) */
-  const revealEls = [...$$('[data-reveal]')];
-  if (revealEls.length) {
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      revealEls.forEach((el) => el.classList.add('is-visible'));
-    } else {
-      revealEls.forEach((el) => {
-        const delay = parseInt(el.dataset.revealDelay || '0', 10);
-        if (delay > 0) el.style.transitionDelay = `${delay}ms`;
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.96) {
-          el.classList.add('is-visible');
-        }
-      });
-
-      document.documentElement.classList.add('js-reveal');
-
-      const revealObserver = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      }, { rootMargin: '0px 0px -48px 0px', threshold: 0.08 });
-
-      revealEls.forEach((el) => {
-        if (!el.classList.contains('is-visible')) {
-          revealObserver.observe(el);
-        }
-      });
-    }
+  const fadeEls = [...$$('[data-reveal]')];
+  const showNow = (el) => { el.style.transitionDelay = ''; el.classList.add('is-visible'); };
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    fadeEls.forEach(showNow);
+  } else if (fadeEls.length) {
+    // whatever is already on screen when the page opens stays put
+    fadeEls.forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight * 0.92) showNow(el); });
+    document.documentElement.classList.add('js-reveal');
+    const reveal = (list) => list.forEach((el, n) => {
+      el.style.transitionDelay = `${Math.min(n, 5) * 90}ms`;
+      el.classList.add('is-visible');
+      // hand the element back afterwards, so its hover effects are not delayed
+      setTimeout(() => { el.style.transitionDelay = ''; el.removeAttribute('data-reveal'); }, 1200 + Math.min(n, 5) * 90);
+    });
+    const watcher = new IntersectionObserver((entries) => {
+      const arrived = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      arrived.forEach((el) => watcher.unobserve(el));
+      reveal(arrived);
+    }, { rootMargin: '0px 0px -13% 0px' });
+    fadeEls.filter((el) => !el.classList.contains('is-visible')).forEach((el) => watcher.observe(el));
+    // nothing may stay hidden at the very end of the page
+    window.addEventListener('scroll', () => {
+      if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 40) return;
+      const rest = fadeEls.filter((el) => !el.classList.contains('is-visible') && el.getBoundingClientRect().top < window.innerHeight);
+      rest.forEach((el) => watcher.unobserve(el)); reveal(rest);
+    }, { passive: true });
   }
 
   /* 17. Back-to-Top Floating Button */
